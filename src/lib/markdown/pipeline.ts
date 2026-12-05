@@ -9,6 +9,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { rehypeCallouts, rehypeInlineExtras, stripFrontMatter } from "@/lib/markdown/extensions";
 import { normalizePageBreaks, PAGE_BREAK_SENTINEL } from "@/lib/pagination/pagebreaks";
 
 type Schema = typeof defaultSchema;
@@ -23,6 +24,7 @@ export const sanitizeSchema: Schema = {
   ...defaultSchema,
   // Keep ids readable but namespaced to avoid DOM clobbering.
   clobberPrefix: "df-",
+  tagNames: [...(defaultSchema.tagNames ?? []), "mark"],
   attributes: {
     ...defaultSchema.attributes,
     code: [["className", /^language-./, "math-inline", "math-display"]],
@@ -80,6 +82,8 @@ const processor = unified()
   .use(rehypePageBreaks)
   .use(rehypeSanitize, sanitizeSchema)
   .use(rehypeExternalLinks)
+  .use(rehypeCallouts)
+  .use(rehypeInlineExtras)
   .use(rehypeKatex, katexOptions)
   .use(rehypeHighlight, { detect: false, plainText: ["mermaid", "text", "txt", "plain"], ignoreMissing: true } as never)
   .use(rehypeStringify)
@@ -88,7 +92,7 @@ const processor = unified()
 /** Render Markdown to a sanitized HTML string. Synchronous; safe on server and client. */
 export function renderMarkdown(markdown: string): string {
   try {
-    return String(processor.processSync(normalizePageBreaks(markdown ?? "")));
+    return String(processor.processSync(normalizePageBreaks(stripFrontMatter(markdown ?? ""))));
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return `<p class="df-render-error">Could not render this document: ${escapeHtml(msg)}</p>`;
