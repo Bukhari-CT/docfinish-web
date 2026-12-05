@@ -1,4 +1,4 @@
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +10,8 @@ import { DOC_FONTS, type DocFontKey } from "@/lib/fonts";
 import { ARTICLES } from "@/lib/resources/articles";
 import { pageMetadata } from "@/lib/site";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
+
+export const instant = false;
 
 export function generateStaticParams() {
   return TEMPLATES.map((t) => ({ slug: t.id }));
@@ -63,9 +65,17 @@ export default async function TemplatePage({ params }: { params: Promise<{ slug:
               <div><dt className="text-muted-foreground">Cover page</dt><dd className="mt-0.5 font-medium">{t.settings.titlePage ? "Yes" : "No"}</dd></div>
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
-              <UseTemplateButton templateId={t.id} />
+              <UseTemplateButton templateId={t.id} label={t.tier === "premium" ? "Try this template" : "Use this template"} />
             </div>
-            {t.tier === "premium" && <p className="mt-3 text-sm text-muted-foreground">Preview free. Exporting and saving premium templates requires Pro.</p>}
+            {t.tier === "premium" && (
+              <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#ecd9a6] bg-[#fdf8ea] p-4 text-sm text-[#6b4f12]">
+                <Lock className="mt-0.5 size-4 shrink-0" />
+                <p>
+                  <strong className="font-semibold">Pro template.</strong> Try it free with your own Markdown. Exporting a PDF or saving it to a project needs Pro,{" "}
+                  <Link href="/pricing" className="font-semibold underline underline-offset-2">$12/month, cancel anytime</Link>.
+                </p>
+              </div>
+            )}
             {related.length > 0 && (
               <div className="mt-10">
                 <h2 className="text-sm font-semibold tracking-wider text-muted-foreground uppercase">Related guides</h2>

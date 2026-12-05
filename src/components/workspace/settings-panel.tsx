@@ -1,8 +1,8 @@
 "use client";
 
-import { ImagePlus, Lock, Save, Trash2 } from "lucide-react";
+import { ImagePlus, Lock, Plus, Save, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,9 +28,10 @@ export interface SettingsPanelProps {
   onSelectTemplate: (id: string) => void;
   isPro: boolean;
   onProFeature: (feature: string) => void;
-  /** Present when the user may save a brand kit / presets (authenticated). */
-  onSaveBrandKit?: () => void;
-  onApplyBrandKit?: () => void;
+  /** Saved brand kits (free: at most 1, Pro: many). `target` is a kit id, or "new" to save as an additional kit. */
+  brandKits?: Array<{ id: string; name: string }>;
+  onSaveBrandKit?: (target?: string) => void;
+  onApplyBrandKit?: (id?: string) => void;
   presets?: HeaderPreset[];
   onSavePreset?: () => void;
   onApplyPreset?: (p: HeaderPreset) => void;
@@ -179,6 +180,9 @@ function BandEditor({
 export function SettingsPanel(p: SettingsPanelProps) {
   const { settings: s, update, isPro } = p;
   const logoInput = useRef<HTMLInputElement>(null);
+  const kits = p.brandKits ?? [];
+  const [pickedKit, setKitId] = useState<string>("");
+  const kitId = kits.some((k) => k.id === pickedKit) ? pickedKit : (kits[0]?.id ?? "");
   const set = <K extends keyof DocumentSettings>(key: K, value: DocumentSettings[K]) => update((prev) => ({ ...prev, [key]: value }));
 
   async function onLogo(file: File | undefined) {
@@ -230,15 +234,15 @@ export function SettingsPanel(p: SettingsPanelProps) {
                   >
                     <div className="relative aspect-[300/424] bg-[#f3efe8]">
                       <Image src={t.previewImage} alt="" fill sizes="140px" className="object-cover object-top" unoptimized />
+                    </div>
+                    <div className="flex items-center justify-between gap-1 px-2 py-1.5 text-[12px] leading-tight font-medium">
+                      <span className="min-w-0 truncate">{t.name}</span>
                       {locked && (
-                        <span className="absolute top-1.5 right-1.5">
-                          <Badge variant="pro">
-                            <Lock /> Pro
-                          </Badge>
-                        </span>
+                        <Badge variant="pro" className="shrink-0">
+                          <Lock /> Pro
+                        </Badge>
                       )}
                     </div>
-                    <div className="px-2 py-1.5 text-[12px] leading-tight font-medium">{t.name}</div>
                   </button>
                 );
               })}
@@ -469,7 +473,7 @@ export function SettingsPanel(p: SettingsPanelProps) {
         <TabsContent value="brand">
           {!isPro && (
             <div className="mx-4 mt-4 rounded-lg border border-[#e8d9ad] bg-[#fdf8ea] px-3 py-2.5 text-[12px] leading-snug text-[#6b4f12]">
-              Preview your branding for free. <button className="font-semibold underline" onClick={() => p.onProFeature("Saving brand kits")}>Pro</button> saves logos, colors, and fonts as a reusable brand kit.
+              Preview your branding for free. A free account saves one brand kit; <button className="font-semibold underline" onClick={() => p.onProFeature("Multiple brand kits")}>Pro</button> saves as many as you need.
             </div>
           )}
           <Section title="Logo">
@@ -544,20 +548,26 @@ export function SettingsPanel(p: SettingsPanelProps) {
               <Switch checked={s.titlePage} onCheckedChange={(v) => set("titlePage", v)} aria-label="Title page" />
             </Row>
           </Section>
-          <Section title="Brand kit" action={<ProLock isPro={isPro} onClick={() => p.onProFeature("Brand kits")} />}>
+          <Section title="Brand kit" action={<span className="text-[11px] text-muted-foreground">{isPro ? "Multiple kits" : "1 free kit"}</span>}>
             <div className="grid gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => (isPro && p.onSaveBrandKit ? p.onSaveBrandKit() : p.onProFeature("Saving brand kits"))}
-              >
-                <Save /> Save as brand kit
+              {kits.length > 1 && (
+                <NativeSelect value={kitId} onChange={(e) => setKitId(e.target.value)} aria-label="Brand kit">
+                  {kits.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+              <Button size="sm" variant="outline" onClick={() => p.onSaveBrandKit?.(kits.length > 1 ? kitId : undefined)}>
+                <Save /> {kits.length > 1 ? "Update selected kit" : kits.length === 1 ? "Update brand kit" : "Save as brand kit"}
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => (isPro && p.onApplyBrandKit ? p.onApplyBrandKit() : p.onProFeature("Brand kits"))}
-              >
+              {isPro && kits.length > 0 && (
+                <Button size="sm" variant="outline" onClick={() => p.onSaveBrandKit?.("new")}>
+                  <Plus /> Save as new kit
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={() => p.onApplyBrandKit?.(kits.length > 1 ? kitId : undefined)}>
                 Apply saved brand kit
               </Button>
             </div>

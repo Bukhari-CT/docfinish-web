@@ -42,6 +42,6 @@ npm test            # vitest, tests/unit
 
 ## Product facts
 
-Free: preview without login, login to export, 3 PDF exports/month, basic templates, 1 project, no brand kit, no Google Docs. Pro: unlimited exports,
-Google Docs, brand kit, premium templates, unlimited projects with history. PDFs are never watermarked. Pro access comes from billing webhooks only; after
+Free: preview without login, login to export, 3 PDF exports/month, basic templates, 1 project, 1 brand kit, no Google Docs. Pro: unlimited exports,
+Google Docs, multiple brand kits, header/footer presets, premium templates, unlimited projects with history. Billing page has an Invoices tab (`GET /billing/invoices`). PDFs are never watermarked. Pro access comes from billing webhooks only; after
 checkout the UI re-reads entitlements, it never assumes Pro from the redirect. Palette: warm off-white canvas, ink text, dark navy chrome, cobalt accent.

@@ -24,6 +24,7 @@ export default function ToolsPage() {
     <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
+          as="h1"
           eyebrow="Tools"
           title="Markdown in, finished documents out."
           description="Every tool shares the same document engine: real pages, real page breaks, and exports that match the preview."

@@ -536,7 +536,7 @@ flowchart TD
 
   "resume": `# Alex Morgan
 
-Seattle, WA · alex.morgan@example.com · (206) 555-0148 · linkedin.com/in/alexmorgan-dev · github.com/alexmorgan-dev
+Seattle, WA · alex.morgan@example.com · (206) 555-0148 · linkedin.com/in/alexmorgan · github.com/alexmorgan
 
 Senior software engineer with nine years of experience building reliable, high-traffic web platforms. I specialize in backend architecture, developer tooling, and turning slow, fragile systems into fast, well-tested ones. I enjoy mentoring engineers and working closely with product and design to ship work that matters to customers.
 
@@ -558,7 +558,6 @@ Senior software engineer with nine years of experience building reliable, high-t
 - Built the appointment scheduling service handling 3M bookings per month with 99.95% availability.
 - Migrated a legacy monolith's billing module to a standalone service with zero downtime.
 - Reduced median API latency from 480 ms to 120 ms by adding caching and rewriting hot database queries.
-- Created internal onboarding documentation that cut new-hire ramp-up time from six weeks to three.
 
 ### Software Engineer — Bluepine Labs
 
@@ -571,18 +570,16 @@ Senior software engineer with nine years of experience building reliable, high-t
 
 ## Skills
 
-| Area | Skills |
-|------|--------|
-| Languages | TypeScript, Go, Python, SQL |
-| Backend | Node.js, PostgreSQL, Redis, Kafka, gRPC, REST API design |
-| Cloud & DevOps | AWS, Docker, Kubernetes, Terraform, GitHub Actions |
-| Practices | System design, testing strategy, observability, code review, mentoring |
-| Collaboration | Technical writing, incident response, cross-team planning, hiring interviews |
+- **Languages:** TypeScript, Go, Python, SQL
+- **Backend:** Node.js, PostgreSQL, Redis, Kafka, gRPC, REST API design
+- **Cloud & DevOps:** AWS, Docker, Kubernetes, Terraform, GitHub Actions
+- **Practices:** System design, testing strategy, observability, code review, mentoring
+- **Collaboration:** Technical writing, incident response, cross-team planning, hiring interviews
 
 ## Education
 
 **B.S. Computer Science** — University of Idaho, 2016
-*Graduated with honors · Senior project: real-time bus tracking for the Moscow–Pullman transit network*
+*Graduated with honors*
 
 **AWS Certified Solutions Architect – Associate**, 2023
 
@@ -590,7 +587,6 @@ Senior software engineer with nine years of experience building reliable, high-t
 
 - **queuewatch** — Open-source dashboard for monitoring message queue lag across Kafka and RabbitMQ clusters; 1.8K GitHub stars.
 - **Trailhead Volunteer Portal** — Pro bono scheduling app for a regional trail-maintenance nonprofit, coordinating 400+ volunteers each season.
-- **Conference talk** — "Backpressure in Practice: Keeping Pipelines Healthy Under Load," Cascadia Dev Summit 2025.
 `,
 
   "invoice": `# Invoice

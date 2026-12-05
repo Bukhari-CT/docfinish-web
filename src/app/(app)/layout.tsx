@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppLoading, AppShellContainer } from "@/containers/AppShellContainer";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CreditCard, FolderOpen, LayoutDashboard, LogOut, Palette, Settings, Sparkles } from "lucide-react";
+import { CreditCard, FolderOpen, LayoutDashboard, LogOut, Palette, Settings, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, errorMessage } from "@/lib/api/client";
+import { isAdmin } from "@/lib/admin";
 import { useSession } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ const NAV = [
   { href: "/billing", label: "Billing", icon: CreditCard },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
+
+const ADMIN_NAV = { href: "/admin", label: "Admin", icon: ShieldCheck } as const;
 
 function useSignOut() {
   const router = useRouter();
@@ -61,7 +64,14 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
     if (session.status === "guest") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [session.status, pathname, router]);
 
-  if (session.status === "loading" || session.status === "guest") return <AppLoading />;
+  if (session.status === "loading" || session.status === "guest") {
+    return (
+      <>
+        <AppLoading />
+        <div hidden>{children}</div>
+      </>
+    );
+  }
 
   if (session.status === "offline") {
     return (
@@ -75,6 +85,7 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
   }
 
   const isPro = session.isPro;
+  const navItems = isAdmin(session.user) ? [...NAV, ADMIN_NAV] : NAV;
 
   // Editor: slim rail so the document keeps the whole canvas.
   if (inEditor) {
@@ -102,7 +113,7 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-navy p-4 text-white md:flex">
         <Logo href="/dashboard" inverse className="px-2 pt-1 pb-6" />
         <nav className="flex flex-col gap-0.5" aria-label="App">
-          {NAV.map((n) => {
+          {navItems.map((n) => {
             const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
             return (
               <Link
@@ -125,7 +136,7 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
               <span className="flex items-center gap-1.5 font-medium">
                 <Sparkles className="size-3.5 text-[#e9c46a]" /> Upgrade to Pro
               </span>
-              <span className="mt-1 block text-white/60">Unlimited exports, Google Docs, brand kit.</span>
+              <span className="mt-1 block text-white/60">Unlimited exports, Google Docs, multiple brand kits.</span>
             </Link>
           )}
           <div className="flex items-center gap-2 border-t border-white/10 pt-3">
@@ -152,8 +163,8 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
           </Button>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-24 sm:px-8 md:pb-10">{children}</main>
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-paper md:hidden" aria-label="App">
-          {NAV.map((n) => {
+        <nav className={cn("fixed inset-x-0 bottom-0 z-30 grid border-t bg-paper md:hidden", navItems.length > 5 ? "grid-cols-6" : "grid-cols-5")} aria-label="App">
+          {navItems.map((n) => {
             const active = pathname.startsWith(n.href);
             return (
               <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground", active && "text-cobalt")}>

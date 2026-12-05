@@ -1,234 +1,177 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Loader2, Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 import { toast } from "sonner";
-import { PageHeader, ErrorState } from "@/components/app/page-header";
-import { UpgradeBanner } from "@/components/app/upgrade-banner";
+import { ErrorState, PageHeader } from "@/components/app/page-header";
+import { useGate } from "@/components/providers/gate-provider";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, errorMessage, isApiError } from "@/lib/api/client";
-import type { BrandKitInput } from "@/lib/api/types";
+import { api, errorMessage } from "@/lib/api/client";
+import type { SavedBrandKit } from "@/lib/api/types";
 import { useSession } from "@/lib/auth/session";
-import { DOC_FONTS, fontStack } from "@/lib/fonts";
+import { BRAND_KITS_KEY, brandKitQuotaState, describePage } from "@/lib/brand-kits";
+import { DOC_FONTS } from "@/lib/fonts";
+import { formatDate } from "@/lib/utils";
 
-const LOGO_MAX_BYTES = 360 * 1024; // base64 inflates ~4/3; API caps the data URL at 500 KB.
-const EMPTY: BrandKitInput = {
-  name: "My brand",
-  companyName: "",
-  logoDataUrl: null,
-  primaryColor: "#0f1b2d",
-  accentColor: "#2448e0",
-  textColor: "#14161a",
-  headingFont: "source-serif",
-  bodyFont: "inter",
-  headerPresets: [],
-  defaultPageSize: "A4",
-  defaultMargins: { top: 22, right: 20, bottom: 22, left: 20 },
-};
-
-function ColorField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-center gap-2">
-        <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} className="size-9 cursor-pointer rounded-md border bg-white p-0.5" />
-        <Input
-          aria-label={`${label} hex`}
-          value={value}
-          onChange={(e) => /^#[0-9a-fA-F]{0,6}$/.test(e.target.value) && onChange(e.target.value)}
-          className="h-9 font-mono text-sm uppercase"
-          maxLength={7}
-        />
-      </div>
-    </div>
-  );
+function ColorDot({ color, label }: { color: string; label: string }) {
+  return <span className="size-5 rounded-full border" style={{ background: color }} title={`${label} ${color.toUpperCase()}`} aria-label={`${label} ${color}`} />;
 }
 
 export function BrandKitContainer() {
   const { isPro, status } = useSession();
-  const q = useQuery({ queryKey: ["brand-kit"], queryFn: () => api.brandKit.get(), enabled: status === "authenticated" && isPro });
-
-  if (!isPro) {
-    return (
-      <>
-        <PageHeader title="Brand kit" description="Save your logo, colors, fonts, and header/footer presets once. Apply them to any document." />
-        <UpgradeBanner title="Brand kits are part of DocFinish Pro" description="You can still preview any logo and colors in the editor on the free plan. Pro saves them and applies them everywhere." />
-      </>
-    );
-  }
-  if (q.isPending) return <Skeleton className="h-96" role="status" aria-label="Loading brand kit" />;
-  if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
-
-  const existing = q.data.brandKit;
-  const initial: BrandKitInput = existing ? (({ updatedAt, ...rest }) => (void updatedAt, rest))(existing) : EMPTY;
-  return <BrandKitForm initial={initial} />;
-}
-
-function BrandKitForm({ initial }: { initial: BrandKitInput }) {
+  const gate = useGate();
   const qc = useQueryClient();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [kit, setKit] = useState<BrandKitInput>(initial);
+  const [deleteTarget, setDeleteTarget] = useState<SavedBrandKit | null>(null);
+  const q = useQuery({ queryKey: BRAND_KITS_KEY, queryFn: () => api.brandKits.list(), enabled: status === "authenticated" });
 
-  const save = useMutation({
-    mutationFn: () => api.brandKit.put({ ...kit, name: kit.name.trim() || "My brand" }),
-    onSuccess: (res) => {
-      qc.setQueryData(["brand-kit"], res);
-      toast.success("Brand kit saved", { description: "Apply it from any document's settings panel." });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.brandKits.remove(id),
+    onSuccess: (_res, id) => {
+      setDeleteTarget(null);
+      void qc.invalidateQueries({ queryKey: BRAND_KITS_KEY });
+      toast.success("Brand kit deleted");
     },
-    onError: (e) => toast.error(isApiError(e) && e.isPlanRequired ? "Brand kits are part of DocFinish Pro" : "Couldn't save brand kit", { description: errorMessage(e) }),
+    onError: (e) => toast.error("Couldn't delete brand kit", { description: errorMessage(e) }),
   });
 
-  const set = <K extends keyof BrandKitInput>(k: K, v: BrandKitInput[K]) => setKit((s) => ({ ...s, [k]: v }));
+  if (q.isPending) return <Skeleton className="h-96" role="status" aria-label="Loading brand kits" />;
+  if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
 
-  function onLogo(file: File | undefined) {
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) return void toast.error("Use a PNG, JPEG, WebP, or SVG logo.");
-    if (file.size > LOGO_MAX_BYTES) return void toast.error("Logo is too large", { description: "Keep it under about 350 KB." });
-    const reader = new FileReader();
-    reader.onload = () => set("logoDataUrl", String(reader.result));
-    reader.onerror = () => toast.error("Couldn't read that image.");
-    reader.readAsDataURL(file);
+  const kits = q.data.brandKits;
+  const quota = brandKitQuotaState(q.data.quota);
+
+  function showUpgrade() {
+    gate.requireUpgrade({
+      title: "Free includes one brand kit",
+      reason: "Upgrade to Pro to save multiple brand kits, for example one per client.",
+      quota: { limit: quota.limit ?? 1, used: quota.used },
+    });
   }
 
   return (
     <>
       <PageHeader
-        title="Brand kit"
-        description="Applied to new documents and available from every document's settings panel."
+        title="Brand kits"
+        description={isPro ? "Save a kit per client or product. Apply any of them from a document's settings panel." : "Save your logo, colors and fonts once and apply them to any document. Free includes one brand kit."}
         actions={
-          <Button variant="accent" onClick={() => save.mutate()} disabled={save.isPending}>
-            {save.isPending && <Loader2 className="animate-spin" />} Save brand kit
-          </Button>
+          quota.canCreate ? (
+            <Button asChild variant="accent">
+              <Link href="/brand-kit/new">
+                <Plus /> New brand kit
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="accent" onClick={showUpgrade}>
+              <Lock /> New brand kit
+            </Button>
+          )
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
-          <Card>
-            <CardHeader><CardTitle>Identity</CardTitle></CardHeader>
-            <CardContent className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="kit-name">Kit name</Label>
-                  <Input id="kit-name" value={kit.name} maxLength={100} onChange={(e) => set("name", e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="kit-company">Company name</Label>
-                  <Input id="kit-company" value={kit.companyName} maxLength={200} placeholder="Northwind Studio" onChange={(e) => set("companyName", e.target.value)} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Logo</Label>
-                <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-32 items-center justify-center overflow-hidden rounded-md border bg-white">
-                    {kit.logoDataUrl ? (
+
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 className="font-display text-xl text-navy">Your brand kits</h2>
+        <span className="text-xs text-muted-foreground">{quota.label}</span>
+      </div>
+
+      {kits.length === 0 ? (
+        <div className="mb-8 rounded-xl border border-dashed bg-white p-8 text-center">
+          <h3 className="font-medium text-ink">No brand kits yet</h3>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">Save your logo, colors and fonts once, then apply them to any document.</p>
+          <Button asChild variant="accent" className="mt-4">
+            <Link href="/brand-kit/new">
+              <Plus /> Create your first brand kit
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="mb-8 overflow-x-auto rounded-xl border bg-white">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
+                <th className="px-4 py-2.5 font-medium">Kit</th>
+                <th className="px-4 py-2.5 font-medium">Logo</th>
+                <th className="px-4 py-2.5 font-medium">Colors</th>
+                <th className="px-4 py-2.5 font-medium">Fonts</th>
+                <th className="px-4 py-2.5 font-medium">Page</th>
+                <th className="px-4 py-2.5 font-medium">Presets</th>
+                <th className="px-4 py-2.5 font-medium">Updated</th>
+                <th className="px-4 py-2.5 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {kits.map((k) => (
+                <tr key={k.id}>
+                  <td className="px-4 py-3">
+                    <Link href={`/brand-kit/${k.id}`} className="block max-w-[11rem] truncate font-medium hover:underline">
+                      {k.name}
+                    </Link>
+                    <span className="block max-w-[11rem] truncate text-xs text-muted-foreground">{k.companyName || "No company name"}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {k.logoDataUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- user-supplied data URL
-                      <img src={kit.logoDataUrl} alt="Logo preview" className="max-h-12 max-w-[7rem] object-contain" />
+                      <img src={k.logoDataUrl} alt={`${k.name} logo`} className="h-7 max-w-[5rem] object-contain" />
                     ) : (
-                      <span className="text-xs text-muted-foreground">No logo</span>
+                      <span className="text-muted-foreground">—</span>
                     )}
-                  </div>
-                  <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => { onLogo(e.target.files?.[0]); e.target.value = ""; }} />
-                  <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}><ImagePlus /> {kit.logoDataUrl ? "Replace" : "Upload logo"}</Button>
-                  {kit.logoDataUrl && <Button variant="ghost" size="sm" onClick={() => set("logoDataUrl", null)}>Remove</Button>}
-                </div>
-                <p className="text-xs text-muted-foreground">PNG, JPEG, WebP, or SVG up to ~350 KB.</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader><CardTitle>Colors &amp; type</CardTitle></CardHeader>
-            <CardContent className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <ColorField id="c-primary" label="Primary" value={kit.primaryColor} onChange={(v) => set("primaryColor", v)} />
-                <ColorField id="c-accent" label="Accent" value={kit.accentColor} onChange={(v) => set("accentColor", v)} />
-                <ColorField id="c-text" label="Text" value={kit.textColor} onChange={(v) => set("textColor", v)} />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="f-head">Heading font</Label>
-                  <NativeSelect id="f-head" value={kit.headingFont} onChange={(e) => set("headingFont", e.target.value)}>{Object.entries(DOC_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</NativeSelect>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="f-body">Body font</Label>
-                  <NativeSelect id="f-body" value={kit.bodyFont} onChange={(e) => set("bodyFont", e.target.value)}>{Object.entries(DOC_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</NativeSelect>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader><CardTitle>Page defaults</CardTitle></CardHeader>
-            <CardContent className="space-y-5">
-              <div className="space-y-2 sm:max-w-[200px]">
-                <Label htmlFor="page-size">Page size</Label>
-                <NativeSelect id="page-size" value={kit.defaultPageSize} onChange={(e) => set("defaultPageSize", e.target.value as "A4" | "Letter")}><option value="A4">A4</option><option value="Letter">US Letter</option></NativeSelect>
-              </div>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {(["top", "right", "bottom", "left"] as const).map((side) => (
-                  <div key={side} className="space-y-2">
-                    <Label htmlFor={`m-${side}`} className="capitalize">{side} margin (mm)</Label>
-                    <Input id={`m-${side}`} type="number" min={5} max={60} value={kit.defaultMargins[side]} onChange={(e) => set("defaultMargins", { ...kit.defaultMargins, [side]: Math.min(60, Math.max(5, Number(e.target.value) || 0)) })} />
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Header &amp; footer presets</CardTitle>
-              <CardDescription>Create presets from a document&apos;s settings panel (“Save preset”). Manage them here.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {kit.headerPresets.length === 0 ? (
-                <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">No presets yet.</p>
-              ) : (
-                <ul className="divide-y rounded-lg border">
-                  {kit.headerPresets.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-3 p-3 text-sm">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{p.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{[p.header.left, p.header.center, p.header.right].filter(Boolean).join(" · ") || "No header text"}</p>
-                      </div>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Delete preset ${p.name}`} onClick={() => set("headerPresets", kit.headerPresets.filter((x) => x.id !== p.id))}>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-1.5">
+                      <ColorDot color={k.primaryColor} label="Primary" />
+                      <ColorDot color={k.accentColor} label="Accent" />
+                      <ColorDot color={k.textColor} label="Text" />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    <span className="block whitespace-nowrap">{DOC_FONTS[k.headingFont as keyof typeof DOC_FONTS]?.label ?? k.headingFont}</span>
+                    <span className="block text-xs whitespace-nowrap">Body: {DOC_FONTS[k.bodyFont as keyof typeof DOC_FONTS]?.label ?? k.bodyFont}</span>
+                  </td>
+                  <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">{describePage(k)}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{k.headerPresets.length || "—"}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{formatDate(k.updatedAt)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-1">
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <Link href={`/brand-kit/${k.id}`} aria-label={`Edit ${k.name}`}>
+                          <Pencil />
+                        </Link>
+                      </Button>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Delete ${k.name}`} onClick={() => setDeleteTarget(k)}>
                         <Trash2 />
                       </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      )}
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
-          <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">Preview</p>
-          <div className="aspect-[3/4] rounded-md border bg-white p-6 shadow-sm" style={{ color: kit.textColor, fontFamily: fontStack(kit.bodyFont) }}>
-            <div className="flex items-center justify-between border-b pb-2 text-[9px] text-muted-foreground">
-              {kit.logoDataUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- user-supplied data URL
-                <img src={kit.logoDataUrl} alt="" className="h-5 object-contain" />
-              ) : (
-                <span>{kit.companyName || "Your company"}</span>
-              )}
-              <span>Proposal</span>
-            </div>
-            <h3 className="mt-5 text-xl leading-tight" style={{ fontFamily: fontStack(kit.headingFont), color: kit.primaryColor }}>Project proposal</h3>
-            <div className="mt-2 h-0.5 w-10" style={{ background: kit.accentColor }} />
-            <div className="mt-4 space-y-1.5">
-              {[100, 94, 98, 62].map((w, i) => <div key={i} className="h-1.5 rounded bg-black/10" style={{ width: `${w}%` }} />)}
-            </div>
-            <p className="mt-5 text-[11px] font-semibold" style={{ color: kit.accentColor, fontFamily: fontStack(kit.headingFont) }}>Scope of work</p>
-          </div>
-        </aside>
-      </div>
+      {!isPro && quota.limit !== null && !quota.canCreate && (
+        <p className="mb-6 rounded-lg border border-[#e8d9ad] bg-[#fdf8ea] px-4 py-3 text-sm text-[#6b4f12]">
+          You&apos;re using your free brand kit. <a href="/billing" className="font-semibold underline">Upgrade to Pro</a> for multiple brand kits and header/footer presets.
+        </p>
+      )}
+
+      <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete “{deleteTarget?.name}”?</DialogTitle>
+            <DialogDescription>Documents that already use it keep their logo, colors and fonts. You just won&apos;t be able to apply this kit again.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Keep it</Button>
+            <Button variant="destructive" onClick={() => deleteTarget && remove.mutate(deleteTarget.id)} disabled={remove.isPending}>
+              {remove.isPending && <Loader2 className="animate-spin" />} Delete brand kit
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

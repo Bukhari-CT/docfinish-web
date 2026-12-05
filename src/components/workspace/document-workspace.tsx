@@ -28,7 +28,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, errorMessage, isApiError } from "@/lib/api/client";
-import type { BrandKitInput, DocumentSettings, HeaderPreset, Project } from "@/lib/api/types";
+import type { BrandKitInput, DocumentSettings, HeaderPreset, Project, SavedBrandKit } from "@/lib/api/types";
 import { useSession } from "@/lib/auth/session";
 import { extractTitle } from "@/lib/markdown/pipeline";
 import { cloneSettings, getTemplate, getTemplateOrDefault, type TemplateId } from "@/lib/templates";
@@ -54,6 +54,8 @@ type GuestProps = {
   mode: "guest";
   defaultTemplateId?: TemplateId;
   sampleMarkdown?: string;
+  /** Guest tool pages open without the title page so the first thing visible is real content. */
+  startWithoutCover?: boolean;
   className?: string;
 };
 type ProjectProps = {
@@ -99,11 +101,18 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
   const [templateId, setTemplateId] = useState<string>(initialTemplate.id);
   const [markdown, setMarkdown] = useState<string>(isGuest ? (props.sampleMarkdown ?? initialTemplate.starterMarkdown) : props.project.markdown);
   const [settings, setSettings] = useState<DocumentSettings>(() =>
-    cloneSettings(isGuest ? initialTemplate.settings : props.project.settings),
+    cloneSettings(
+      isGuest
+        ? props.startWithoutCover
+          ? { ...initialTemplate.settings, titlePage: false }
+          : initialTemplate.settings
+        : props.project.settings,
+    ),
   );
   const [name, setName] = useState<string>(isGuest ? "" : props.project.name);
   const [hydrated, setHydrated] = useState(!isGuest);
   const [showEditor, setShowEditor] = useState(true);
+  const [mobileEditing, setMobileEditing] = useState(false);
   const [zoom, setZoom] = useState<"fit" | number>("fit");
   const [fitZoom, setFitZoom] = useState(0.8);
   const [dragging, setDragging] = useState(false);
@@ -252,33 +261,34 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
     setPendingTemplate(null);
   }
 
-  /* ---------- Brand kit & presets (Pro) ---------- */
+  /* ---------- Brand kits (1 free, multiple on Pro) & presets (Pro) ---------- */
   const brandKitQuery = useQuery({
-    queryKey: ["brand-kit"],
-    queryFn: () => api.brandKit.get(),
-    enabled: session.status === "authenticated" && session.isPro,
+    queryKey: ["brand-kits"],
+    queryFn: () => api.brandKits.list(),
+    enabled: session.status === "authenticated",
   });
-  const presets: HeaderPreset[] = brandKitQuery.data?.brandKit?.headerPresets ?? [];
+  const savedKits = brandKitQuery.data?.brandKits ?? [];
+  const firstKit = savedKits[0];
+  const presets: HeaderPreset[] = firstKit?.headerPresets ?? [];
 
   const brandKitMutation = useMutation({
-    mutationFn: (body: BrandKitInput) => api.brandKit.put(body),
-    onSuccess: (res) => {
-      qc.setQueryData(["brand-kit"], res);
+    mutationFn: ({ body, id }: { body: BrandKitInput; id?: string }) => (id ? api.brandKits.update(id, body) : api.brandKits.create(body)),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["brand-kits"] });
     },
   });
 
-  function kitFromSettings(extraPresets?: HeaderPreset[]): BrandKitInput {
-    const existing = brandKitQuery.data?.brandKit;
+  function kitFromSettings(base?: SavedBrandKit, extraPresets?: HeaderPreset[]): BrandKitInput {
     return {
-      name: existing?.name ?? (settings.companyName || "My brand"),
+      name: base?.name ?? (settings.companyName || "My brand"),
       companyName: settings.companyName,
       logoDataUrl: settings.logo.dataUrl,
-      primaryColor: existing?.primaryColor ?? "#0f1b2d",
+      primaryColor: base?.primaryColor ?? "#0f1b2d",
       accentColor: settings.accentColor,
       textColor: settings.textColor,
       headingFont: settings.headingFontFamily,
       bodyFont: settings.fontFamily,
-      headerPresets: extraPresets ?? existing?.headerPresets ?? [],
+      headerPresets: extraPresets ?? base?.headerPresets ?? [],
       defaultPageSize: settings.pageSize,
       defaultMargins: settings.margins,
     };
@@ -292,19 +302,37 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
     gate.requireUpgrade({ reason: `${feature} is part of DocFinish Pro.` });
   };
 
-  async function saveBrandKit() {
+  function needsAccountForBrandKit(): boolean {
+    if (session.status === "authenticated") return false;
+    gate.requireAuth({ title: "Create a free account", reason: "Saving a brand kit needs an account. Free includes 1 brand kit; Pro lets you save as many as you need." });
+    return true;
+  }
+
+  function handleKitError(e: unknown, fallback: string) {
+    if (isApiError(e) && e.isQuotaExceeded) {
+      gate.requireUpgrade({ title: "Free includes one brand kit", reason: "Upgrade to Pro to save multiple brand kits, for example one per client.", quota: e.quota });
+    } else toast.error(fallback, { description: errorMessage(e) });
+  }
+
+  async function saveBrandKit(target?: string) {
+    if (needsAccountForBrandKit()) return;
+    const base = target && target !== "new" ? savedKits.find((k) => k.id === target) : target === "new" ? undefined : firstKit;
+    const body = kitFromSettings(base);
+    if (target === "new") body.name = window.prompt("Name this brand kit", settings.companyName || "New brand kit")?.trim().slice(0, 100) || "";
+    if (target === "new" && !body.name) return;
     try {
-      await brandKitMutation.mutateAsync(kitFromSettings());
-      toast.success("Brand kit saved");
+      await brandKitMutation.mutateAsync({ body, id: base?.id });
+      toast.success(base ? `Updated ${base.name}` : "Brand kit saved");
     } catch (e) {
-      if (isApiError(e) && e.isPlanRequired) proOnly("Saving brand kits");
-      else toast.error("Couldn't save brand kit", { description: errorMessage(e) });
+      handleKitError(e, "Couldn't save brand kit");
     }
   }
 
-  async function applyBrandKit() {
+  async function applyBrandKit(id?: string) {
+    if (needsAccountForBrandKit()) return;
     try {
-      const { brandKit } = brandKitQuery.data ?? (await api.brandKit.get());
+      const kits = brandKitQuery.data?.brandKits ?? (await api.brandKits.list()).brandKits;
+      const brandKit = (id ? kits.find((k) => k.id === id) : undefined) ?? kits[0];
       if (!brandKit) {
         toast.message("No brand kit yet", { description: "Use “Save as brand kit” to create one." });
         return;
@@ -336,7 +364,7 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
       footer: settings.footer,
     };
     try {
-      await brandKitMutation.mutateAsync(kitFromSettings([...presets, preset]));
+      await brandKitMutation.mutateAsync({ body: kitFromSettings(firstKit, [...presets, preset]), id: firstKit?.id });
       toast.success("Preset saved");
     } catch (e) {
       toast.error("Couldn't save preset", { description: errorMessage(e) });
@@ -475,13 +503,34 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
         </div>
       </div>
 
-      {/* Small-screen notice */}
-      <div className="flex items-start gap-2 border-b bg-[#fdf8ea] px-4 py-2.5 text-[13px] text-[#6b4f12] lg:hidden">
-        <Monitor className="mt-0.5 size-4 shrink-0" />
-        <p>
-          The editor is best on desktop. You&apos;re viewing a preview-only mode — open DocFinish on a larger screen to edit Markdown and settings.
-        </p>
+      {/* Small-screen: edit Markdown in a plain text box, or switch back to the preview */}
+      <div className="flex flex-col gap-2 border-b bg-[#fdf8ea] px-4 py-2.5 text-[13px] text-[#6b4f12] lg:hidden">
+        <div className="flex items-start gap-2">
+          <Monitor className="mt-0.5 size-4 shrink-0" />
+          <p>Paste or edit your Markdown here. Layout and brand settings need a larger screen.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant={mobileEditing ? "outline" : "default"} onClick={() => setMobileEditing((v) => !v)}>
+            {mobileEditing ? "Show preview" : "Edit Markdown"}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
+            <FileUp /> Upload .md
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => replaceMarkdown(template.starterMarkdown, `Loaded ${template.name} sample`)}>
+            <Sparkles /> Load sample
+          </Button>
+        </div>
       </div>
+      {mobileEditing && (
+        <textarea
+          value={markdown}
+          onChange={(e) => setMarkdown(e.target.value)}
+          aria-label="Markdown"
+          placeholder="Paste your Markdown here"
+          spellCheck={false}
+          className="block h-[55dvh] w-full resize-none border-b bg-white p-4 font-mono text-[13px] leading-relaxed outline-none lg:hidden"
+        />
+      )}
 
       {/* Conflict banner */}
       {autosave.status === "conflict" && (
@@ -513,7 +562,7 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
           </div>
         )}
 
-        <div ref={previewRef} className="relative min-w-0 flex-1 overflow-auto" aria-label="Document preview">
+        <div ref={previewRef} className={cn("relative min-w-0 flex-1 overflow-auto", mobileEditing && "max-lg:hidden")} aria-label="Document preview">
           <div className="sticky top-0 z-10 flex justify-center pt-3">
             <span className="rounded-full border bg-white/90 px-3 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur">
               {doc.status === "paginating" && pageCount === 0 ? (
@@ -546,8 +595,9 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
             onSelectTemplate={requestTemplate}
             isPro={session.isPro}
             onProFeature={proOnly}
-            onSaveBrandKit={session.isPro ? () => void saveBrandKit() : undefined}
-            onApplyBrandKit={session.isPro ? () => void applyBrandKit() : undefined}
+            brandKits={savedKits.map((k) => ({ id: k.id, name: k.name }))}
+            onSaveBrandKit={(target) => void saveBrandKit(target)}
+            onApplyBrandKit={(id) => void applyBrandKit(id)}
             presets={presets}
             onSavePreset={session.isPro ? () => void savePreset() : undefined}
             onApplyPreset={(p) => {

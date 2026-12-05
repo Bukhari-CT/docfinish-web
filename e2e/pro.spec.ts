@@ -63,22 +63,54 @@ test.describe("pro features in the UI", () => {
   test("brand kit: save, reload and see it persisted", async ({ page, context }) => {
     await registerViaApi(context, "brandkit");
     await upgradeToProViaApi(context);
-    await page.goto("/brand-kit");
+    await page.goto("/brand-kit/new");
     await page.getByLabel("Kit name").fill("Acme Brand");
     await page.getByLabel("Company name").fill("Acme Corp");
     await page.getByRole("button", { name: /Save/ }).first().click();
     await expect(page.getByText("Brand kit saved")).toBeVisible();
+    await expect(page).toHaveURL(/\/brand-kit$/);
     await page.reload();
+    await expect(page.getByRole("row", { name: /Acme Brand/ })).toContainText("Acme Corp");
+    await page.getByRole("link", { name: "Edit Acme Brand" }).click();
     await expect(page.getByLabel("Kit name")).toHaveValue("Acme Brand");
     await expect(page.getByLabel("Company name")).toHaveValue("Acme Corp");
     const res = await context.request.get(`${API_URL}/brand-kit`);
     expect(((await res.json()) as { brandKit: { companyName: string } }).brandKit.companyName).toBe("Acme Corp");
   });
 
+  test("brand kit: pro users can create several kits, listed in a table, each edited on its own page", async ({ page, context }) => {
+    await registerViaApi(context, "bkmulti");
+    await upgradeToProViaApi(context);
+    await page.goto("/brand-kit");
+    await page.getByRole("link", { name: "Create your first brand kit" }).click();
+    await expect(page).toHaveURL(/\/brand-kit\/new$/);
+    await page.getByLabel("Kit name").fill("Acme");
+    await page.getByRole("button", { name: "Save brand kit" }).click();
+    await expect(page).toHaveURL(/\/brand-kit$/);
+    await page.getByRole("link", { name: "New brand kit" }).click();
+    await page.getByLabel("Kit name").fill("Client B");
+    await page.getByRole("button", { name: "Save brand kit" }).click();
+    await expect(page.getByText("2 brand kits")).toBeVisible();
+    await expect(page.getByRole("row", { name: /Acme/ })).toBeVisible();
+    await expect(page.getByRole("row", { name: /Client B/ })).toBeVisible();
+    await page.getByRole("link", { name: "Edit Acme" }).click();
+    await expect(page).toHaveURL(/\/brand-kit\/[^/]+$/);
+    await expect(page.getByLabel("Kit name")).toHaveValue("Acme");
+  });
+
+  test("billing: invoices tab lists the payment after upgrading", async ({ page, context }) => {
+    await registerViaApi(context, "billinvpro");
+    await upgradeToProViaApi(context);
+    await page.goto("/billing");
+    await page.getByRole("tab", { name: "Invoices" }).click();
+    await expect(page.getByRole("cell", { name: "$12.00" }).first()).toBeVisible();
+    await expect(page.getByText("Paid").first()).toBeVisible();
+  });
+
   test("brand kit: margins are clamped and page size can change", async ({ page, context }) => {
     await registerViaApi(context, "brandmargin");
     await upgradeToProViaApi(context);
-    await page.goto("/brand-kit");
+    await page.goto("/brand-kit/new");
     await page.getByLabel(/top margin/i).fill("500");
     await expect(page.getByLabel(/top margin/i)).toHaveValue("60");
   });
@@ -86,7 +118,7 @@ test.describe("pro features in the UI", () => {
   test("brand kit: rejects an invalid logo type", async ({ page, context }) => {
     await registerViaApi(context, "brandlogo");
     await upgradeToProViaApi(context);
-    await page.goto("/brand-kit");
+    await page.goto("/brand-kit/new");
     const file = path.join(os.tmpdir(), `bad-logo-${Date.now()}.gif`);
     fs.writeFileSync(file, "GIF89a");
     await page.locator('input[type="file"]').first().setInputFiles(file);

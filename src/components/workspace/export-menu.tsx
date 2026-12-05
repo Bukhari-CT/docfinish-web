@@ -131,7 +131,7 @@ export function ExportMenu({ doc, settings, templateId, title, markdown, project
     if (!ready || !ensureAllowed("PDF export")) return;
     setBusy("pdf");
     try {
-      const { usage } = await api.conversions.markdownToPdf({ projectId, title, mode: "browser", markdown, settings });
+      const { usage } = await api.conversions.markdownToPdf({ projectId, title, templateId, mode: "browser", markdown, settings });
       qc.setQueryData(ME_KEY, (old: unknown) => (old && typeof old === "object" ? { ...(old as object), usage } : old));
     } catch (e) {
       setBusy(null);
@@ -182,7 +182,7 @@ export function ExportMenu({ doc, settings, templateId, title, markdown, project
       const pagesHtml = root.innerHTML;
       setPrinting(false);
       const html = `<div class="df-print-root" data-page-size="${settings.pageSize}" data-orientation="${settings.orientation}">${pagesHtml}</div>`;
-      const { job, usage } = await api.conversions.markdownToPdf({ projectId, title, mode: "server", html, markdown, settings });
+      const { job, usage } = await api.conversions.markdownToPdf({ projectId, title, templateId, mode: "server", html, markdown, settings });
       qc.setQueryData(ME_KEY, (old: unknown) => (old && typeof old === "object" ? { ...(old as object), usage } : old));
       setServer({ kind: "running", job, progress: 30 });
       const final =

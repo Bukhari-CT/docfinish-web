@@ -37,7 +37,7 @@ const PRO_PERKS = [
   "Unlimited PDF exports",
   "Unlimited projects with version history",
   "Premium templates: SOP, Resume, Invoice, Academic Paper",
-  "Saved brand kit and header/footer presets",
+  "Multiple brand kits and header/footer presets",
   "Google Docs export and PDF → Markdown",
 ];
 

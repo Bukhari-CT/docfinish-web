@@ -1,9 +1,19 @@
 import type {
+  AdminOverviewResponse,
+  AdminUpdateUserBody,
+  AdminUserDetailResponse,
+  AdminUsersResponse,
   ApiErrorCode,
   ApiErrorEnvelope,
   BrandKitInput,
   BrandKitResponse,
+  BrandKitsResponse,
+  InvoicesResponse,
+  SavedBrandKit,
   CancelResponse,
+  ChangePasswordBody,
+  UpdateProfileBody,
+  PaymentMethodResponse,
   CheckoutResponse,
   CreateProjectBody,
   FileResponse,
@@ -218,6 +228,8 @@ export const api = {
     login: (body: LoginBody) => request<UserResponse>("/auth/login", { method: "POST", body }),
     logout: () => request<void>("/auth/logout", { method: "POST" }),
     me: (signal?: AbortSignal) => request<MeResponse>("/auth/me", { signal }),
+    updateProfile: (body: UpdateProfileBody) => request<UserResponse>("/auth/me", { method: "PATCH", body }),
+    changePassword: (body: ChangePasswordBody) => request<void>("/auth/change-password", { method: "POST", body }),
   },
 
   templates: {
@@ -241,6 +253,23 @@ export const api = {
   brandKit: {
     get: () => request<BrandKitResponse>("/brand-kit"),
     put: (body: BrandKitInput) => request<{ brandKit: NonNullable<BrandKitResponse["brandKit"]> }>("/brand-kit", { method: "PUT", body }),
+  },
+
+  brandKits: {
+    list: () => request<BrandKitsResponse>("/brand-kits"),
+    create: (body: BrandKitInput) => request<{ brandKit: SavedBrandKit }>("/brand-kits", { method: "POST", body }),
+    update: (id: string, body: BrandKitInput) =>
+      request<{ brandKit: SavedBrandKit }>(`/brand-kits/${encodeURIComponent(id)}`, { method: "PUT", body }),
+    remove: (id: string) => request<void>(`/brand-kits/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  },
+
+  admin: {
+    overview: (signal?: AbortSignal) => request<AdminOverviewResponse>("/admin/overview", { signal }),
+    users: (query: string, signal?: AbortSignal) => request<AdminUsersResponse>(`/admin/users${query}`, { signal }),
+    user: (id: string, signal?: AbortSignal) =>
+      request<AdminUserDetailResponse>(`/admin/users/${encodeURIComponent(id)}`, { signal }),
+    updateUser: (id: string, body: AdminUpdateUserBody) =>
+      request<AdminUserDetailResponse>(`/admin/users/${encodeURIComponent(id)}`, { method: "PATCH", body }),
   },
 
   files: {
@@ -274,6 +303,8 @@ export const api = {
       request<CheckoutResponse>("/billing/checkout", { method: "POST", body: { plan } }),
     subscription: () => request<SubscriptionResponse>("/billing/subscription"),
     cancel: () => request<CancelResponse>("/billing/cancel", { method: "POST" }),
+    paymentMethod: () => request<PaymentMethodResponse>("/billing/payment-method", { method: "POST" }),
+    invoices: () => request<InvoicesResponse>("/billing/invoices"),
   },
 };
 

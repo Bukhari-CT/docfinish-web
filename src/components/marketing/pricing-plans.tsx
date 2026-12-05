@@ -13,12 +13,12 @@ import type { SubscriptionPlan } from "@/lib/api/types";
 import { useSession } from "@/lib/auth/session";
 import { PRICING, yearlyMonthlyEquivalent, yearlySavingsPct } from "@/lib/site";
 
-const FREE = ["3 PDF exports per month", "1 project", "Basic templates", "Headers, footers & page numbers", "Preview branding", "No watermark"];
+const FREE = ["3 PDF exports per month", "1 project", "Basic templates", "Headers, footers & page numbers", "1 saved brand kit (logo, colors, fonts)", "No watermark"];
 const PRO = [
   "Unlimited PDF exports",
   "Unlimited projects + version history",
   "Premium templates (SOP, Resume, Invoice, Academic Paper)",
-  "Saved brand kit & header/footer presets",
+  "Multiple brand kits & header/footer presets",
   "Google Docs export",
   "PDF → Markdown",
   "Priority conversion queue",
