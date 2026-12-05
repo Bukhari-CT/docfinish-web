@@ -36,6 +36,9 @@ import { cn } from "@/lib/utils";
 import { useAutosave, type SaveStatus } from "@/lib/workspace/autosave";
 import { checkMarkdownFile, readFileAsText } from "@/lib/workspace/files";
 import { clearGuestDraft, loadGuestDraft, saveGuestDraft } from "@/lib/workspace/guest-draft";
+import { EditorToolbar } from "@/components/workspace/editor-toolbar";
+import { isTruthy, parseFrontMatter, setFrontMatterKey } from "@/lib/markdown/frontmatter";
+import type { EditorHandle } from "@/lib/markdown/snippets";
 import { ExportMenu } from "./export-menu";
 import { SettingsPanel } from "./settings-panel";
 
@@ -49,6 +52,20 @@ const MarkdownEditor = dynamic(() => import("./markdown-editor"), {
     </div>
   ),
 });
+
+const VisualEditor = dynamic(() => import("./visual-editor"), {
+  ssr: false,
+  loading: () => (
+    <div className="space-y-2 p-4">
+      {Array.from({ length: 10 }).map((_, i) => (
+        <div key={i} className="h-3 animate-shimmer rounded bg-[#efebe3]" style={{ width: `${35 + ((i * 31) % 55)}%` }} />
+      ))}
+    </div>
+  ),
+});
+
+type EditorMode = "markdown" | "visual";
+const EDITOR_MODE_KEY = "docfinish:editor-mode";
 
 type GuestProps = {
   mode: "guest";
@@ -104,6 +121,25 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
   const [name, setName] = useState<string>(isGuest ? "" : props.project.name);
   const [hydrated, setHydrated] = useState(!isGuest);
   const [showEditor, setShowEditor] = useState(true);
+  const [editorMode, setEditorModeState] = useState<EditorMode>("markdown");
+  const editorHandle = useRef<EditorHandle | null>(null);
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(EDITOR_MODE_KEY) === "visual") setEditorModeState("visual");
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+  const setEditorMode = (mode: EditorMode) => {
+    setEditorModeState(mode);
+    try {
+      window.localStorage.setItem(EDITOR_MODE_KEY, mode);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  const numbered = isTruthy(parseFrontMatter(markdown).meta["numbered"]);
+  const toggleNumbered = () => setMarkdown((md) => setFrontMatterKey(md, "numbered", isTruthy(parseFrontMatter(md).meta["numbered"]) ? null : "true"));
   const [zoom, setZoom] = useState<"fit" | number>("fit");
   const [fitZoom, setFitZoom] = useState(0.8);
   const [dragging, setDragging] = useState(false);
@@ -502,13 +538,39 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
       {/* ---------- Panes ---------- */}
       <div className="flex min-h-0 flex-1">
         {showEditor && (
-          <div className="hidden w-[clamp(300px,28vw,440px)] shrink-0 flex-col border-r bg-white lg:flex">
-            <div className="flex h-9 items-center justify-between border-b px-4 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-              Markdown
+          <div
+            className={cn(
+              "hidden shrink-0 flex-col border-r bg-white lg:flex",
+              editorMode === "visual" ? "w-[clamp(360px,36vw,600px)]" : "w-[clamp(340px,32vw,500px)]",
+            )}
+          >
+            <div className="flex h-9 items-center justify-between border-b px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <div role="tablist" aria-label="Editor mode" className="flex gap-0.5 rounded-md bg-muted/70 p-0.5 normal-case">
+                {(["markdown", "visual"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="tab"
+                    aria-selected={editorMode === mode}
+                    onClick={() => setEditorMode(mode)}
+                    className={cn(
+                      "rounded px-2.5 py-0.5 text-[12px] font-medium tracking-normal transition-colors",
+                      editorMode === mode ? "bg-white text-ink shadow-sm" : "text-muted-foreground hover:text-ink",
+                    )}
+                  >
+                    {mode === "markdown" ? "Markdown" : "Visual"}
+                  </button>
+                ))}
+              </div>
               <span className="font-normal tracking-normal normal-case">Paste, type, or drop a .md file</span>
             </div>
+            <EditorToolbar onAction={(a) => editorHandle.current?.run(a)} numbered={numbered} onToggleNumbered={toggleNumbered} />
             <div className="min-h-0 flex-1 overflow-hidden">
-              <MarkdownEditor value={markdown} onChange={setMarkdown} />
+              {editorMode === "visual" ? (
+                <VisualEditor key="visual" value={markdown} onChange={setMarkdown} handleRef={editorHandle} />
+              ) : (
+                <MarkdownEditor key="markdown" value={markdown} onChange={setMarkdown} handleRef={editorHandle} />
+              )}
             </div>
           </div>
         )}

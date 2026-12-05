@@ -482,3 +482,70 @@
 .df-doc .df-badge-blocked, .df-doc .df-badge-rejected, .df-doc .df-badge-high { background: #fbe0dd; color: #a02820; }
 .df-doc .df-badge-new, .df-doc .df-badge-medium { background: #fdf0cf; color: #8a5a00; }
 .df-doc .df-badge-low { background: #e6f1f4; color: #2c6677; }
+
+.visual-editor .ProseMirror {
+  min-height: 55vh;
+  outline: none;
+  padding-bottom: 6rem;
+}
+.visual-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.visual-editor .ProseMirror ul[data-type="taskList"] > li {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+}
+.visual-editor .ProseMirror ul[data-type="taskList"] > li > label {
+  margin-top: 0.3em;
+  user-select: none;
+}
+.visual-editor .ProseMirror ul[data-type="taskList"] > li > div {
+  flex: 1;
+}
+.visual-editor .ProseMirror ul[data-type="taskList"] > li > div > p {
+  margin: 0;
+}
+.visual-editor .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.visual-editor .ProseMirror th,
+.visual-editor .ProseMirror td {
+  border: 1px solid #d6d2c6;
+  padding: 0.3em 0.5em;
+  vertical-align: top;
+  position: relative;
+}
+.visual-editor .ProseMirror th {
+  background: #f4f2ec;
+  font-weight: 700;
+  text-align: left;
+}
+.visual-editor .ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 72, 224, 0.12);
+  pointer-events: none;
+}
+.visual-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+}
+.visual-editor .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid #2448e0;
+}
+.visual-editor .ProseMirror > p:first-child:last-child:empty::before,
+.visual-editor .ProseMirror > p.is-empty:only-child::before {
+  content: "Start typing, or use Insert for callouts, charts and columns…";
+  color: #9a968a;
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+.df-raw-preview > :last-child {
+  margin-bottom: 0;
+}

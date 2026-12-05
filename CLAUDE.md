@@ -45,3 +45,10 @@ npm test            # vitest, tests/unit
 Free: preview without login, login to export, 3 PDF exports/month, basic templates, 1 project, no brand kit, no Google Docs. Pro: unlimited exports,
 Google Docs, brand kit, premium templates, unlimited projects with history. PDFs are never watermarked. Pro access comes from billing webhooks only; after
 checkout the UI re-reads entitlements, it never assumes Pro from the redirect. Palette: warm off-white canvas, ink text, dark navy chrome, cobalt accent.
+
+## Markdown editor
+
+Markdown is the source of truth. The editor pane has a Markdown mode (CodeMirror) and a Visual mode (Tiptap) that round-trip through `src/lib/markdown/visual.ts`.
+Constructs Tiptap cannot represent (front matter, `[TOC]`, callouts, columns, charts, Mermaid, math, definition lists, page breaks, images with `{width=..}`,
+inline html or references) are kept as editable raw blocks and written back verbatim (`src/lib/markdown/segments.ts` decides which). Extra syntax lives in
+`src/lib/markdown/extensions.ts`, `chart.ts` and `layout.ts`; the toolbar and help sheet are driven by `snippets.ts`. TOC page numbers are filled in by the paginator.
