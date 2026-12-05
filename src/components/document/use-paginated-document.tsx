@@ -64,6 +64,8 @@ export function usePaginatedDocument({ markdown, settings, templateId, title, de
             contentHeightPx: geometry.contentHeightPx,
             titlePage: settings.titlePage,
             titleLogo,
+            firstPageNumber: settings.pageNumbers.startAt,
+            accentColor: settings.accentColor,
             isStale: () => id !== runId.current,
           });
           if (id !== runId.current || !result) return;
@@ -79,7 +81,7 @@ export function usePaginatedDocument({ markdown, settings, templateId, title, de
     );
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- titleLogo/pages are derived; keyed by primitives below
-  }, [html, geometry.contentWidthPx, geometry.contentHeightPx, styleKey, templateId, settings.titlePage, titleLogo?.dataUrl, titleLogo?.heightMm, fontsTick, debounceMs]);
+  }, [html, geometry.contentWidthPx, geometry.contentHeightPx, styleKey, templateId, settings.titlePage, settings.pageNumbers.startAt, settings.accentColor, titleLogo?.dataUrl, titleLogo?.heightMm, fontsTick, debounceMs]);
 
   const resolvedTitle = title || "Untitled document";
   const chromes = useMemo(
