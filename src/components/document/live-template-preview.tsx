@@ -19,6 +19,7 @@ export function LiveTemplatePreview({
   markdown,
   direction = "column",
   settingsOverride,
+  onReady,
 }: {
   templateId: string;
   maxPages?: number;
@@ -26,6 +27,8 @@ export function LiveTemplatePreview({
   markdown?: string;
   direction?: "column" | "row";
   settingsOverride?: Partial<DocumentSettings>;
+  /** Called once the first pagination pass has produced real pages. */
+  onReady?: () => void;
 }) {
   const t = getTemplateOrDefault(templateId);
   const md = markdown ?? t.starterMarkdown;
@@ -36,6 +39,14 @@ export function LiveTemplatePreview({
     templateId: t.id,
     title: extractTitle(md),
   });
+
+  const readyFired = useRef(false);
+  useEffect(() => {
+    if (doc.status === "ready" && !readyFired.current) {
+      readyFired.current = true;
+      onReady?.();
+    }
+  }, [doc.status, onReady]);
 
   const ref = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(0.35);
@@ -57,7 +68,7 @@ export function LiveTemplatePreview({
   }, [doc.geometry.widthPx, maxPages, direction]);
 
   return (
-    <div ref={ref} className={cn("relative w-full", className)}>
+    <div ref={ref} aria-hidden="true" className={cn("relative w-full", className)}>
       {doc.measurer}
       <PagesView
         doc={doc}

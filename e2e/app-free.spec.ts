@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createProjectViaApi, preview, registerViaApi, setEditorMarkdown } from "./helpers";
+import { API_URL, createProjectViaApi, preview, registerViaApi, setEditorMarkdown } from "./helpers";
 
 test.describe("free plan: dashboard and projects", () => {
   test("dashboard shows empty state and a New document button", async ({ page, context }) => {
@@ -245,20 +245,69 @@ test.describe("free plan: exports", () => {
 });
 
 test.describe("free plan: other pages", () => {
-  test("brand kit page tells free users it is a Pro feature", async ({ page, context }) => {
+  test("free users can save one brand kit and are sent to upgrade for a second", async ({ page, context }) => {
     await registerViaApi(context, "bkfree");
     await page.goto("/brand-kit");
-    await expect(page.locator("main")).toContainText(/Pro/);
+    await expect(page.getByText("0 of 1 brand kit used")).toBeVisible();
+    await page.getByRole("link", { name: "New brand kit" }).click();
+    await page.getByLabel("Kit name").fill("Acme");
+    await page.getByRole("button", { name: "Save brand kit" }).click();
+    await expect(page.getByText("Brand kit saved")).toBeVisible();
+    await expect(page).toHaveURL(/\/brand-kit$/);
+    await expect(page.getByText("1 of 1 brand kit used")).toBeVisible();
+    await page.getByRole("button", { name: "New brand kit" }).click();
+    await expect(page.getByText("Free includes one brand kit").first()).toBeVisible();
   });
 
-  test("brand kit save is rejected for free users with an upgrade message", async ({ page, context }) => {
+  test("free users who open the new-kit page with a kit already saved are sent back to edit it", async ({ page, context }) => {
+    await registerViaApi(context, "bknew");
+    const kit = {
+      name: "Only",
+      companyName: "",
+      logoDataUrl: null,
+      primaryColor: "#112233",
+      accentColor: "#445566",
+      textColor: "#778899",
+      headingFont: "inter",
+      bodyFont: "inter",
+      headerPresets: [],
+      defaultPageSize: "A4",
+      defaultMargins: { top: 20, right: 20, bottom: 20, left: 20 },
+    };
+    await context.request.post(`${API_URL}/brand-kits`, { headers: { "X-DocFinish-Client": "web" }, data: kit });
+    await page.goto("/brand-kit/new");
+    await expect(page.getByText(/already using it/)).toBeVisible();
+    await page.getByRole("link", { name: "edit your existing kit" }).click();
+    await expect(page).toHaveURL(/\/brand-kit$/);
+  });
+
+  test("API rejects a second brand kit for free users with 402", async ({ context }) => {
     await registerViaApi(context, "bksave");
-    await page.goto("/brand-kit");
-    const save = page.getByRole("button", { name: /Save/ }).first();
-    if (await save.isVisible().catch(() => false)) {
-      await save.click();
-      await expect(page.getByText(/Pro|upgrade/i).first()).toBeVisible();
-    }
+    const kit = {
+      name: "Acme",
+      companyName: "Acme Inc",
+      logoDataUrl: null,
+      primaryColor: "#112233",
+      accentColor: "#445566",
+      textColor: "#778899",
+      headingFont: "inter",
+      bodyFont: "inter",
+      headerPresets: [],
+      defaultPageSize: "A4",
+      defaultMargins: { top: 20, right: 20, bottom: 20, left: 20 },
+    };
+    const headers = { "X-DocFinish-Client": "web" };
+    expect((await context.request.post(`${API_URL}/brand-kits`, { headers, data: kit })).status()).toBe(201);
+    const second = await context.request.post(`${API_URL}/brand-kits`, { headers, data: kit });
+    expect(second.status()).toBe(402);
+    expect(((await second.json()) as { error: { code: string } }).error.code).toBe("QUOTA_EXCEEDED");
+  });
+
+  test("billing invoices tab shows an empty state before the first payment", async ({ page, context }) => {
+    await registerViaApi(context, "billinv");
+    await page.goto("/billing");
+    await page.getByRole("tab", { name: "Invoices" }).click();
+    await expect(page.getByText("No invoices yet")).toBeVisible();
   });
 
   test("billing page shows the Free plan and an upgrade button", async ({ page, context }) => {

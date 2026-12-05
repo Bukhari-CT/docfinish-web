@@ -65,7 +65,16 @@ interface User {
   name: string | null;
   emailVerified: boolean;
   plan: Plan;
+  role: "user" | "admin";
   createdAt: string;
+  profile: {
+    company: string | null;
+    jobTitle: string | null;
+    phone: string | null;
+    website: string | null;
+    timezone: string | null;
+    pageSize: "A4" | "Letter" | null;
+  };
 }
 
 interface Entitlements {
@@ -73,7 +82,8 @@ interface Entitlements {
   pdfExportsPerMonth: number | null;   // free: 3, pro: null (unlimited)
   maxProjects: number | null;          // free: 1, pro: null
   googleDocsExport: boolean;           // pro only
-  brandKit: boolean;                   // pro only
+  brandKit: boolean;                   // all plans (see maxBrandKits)
+  maxBrandKits: number | null;         // free: 1, pro: null (multiple)
   premiumTemplates: boolean;           // pro only
   headerFooterPresets: boolean;        // pro only
   customBranding: boolean;             // logo, colors, fonts: pro only for *saving*; preview allowed for all
@@ -176,6 +186,19 @@ interface BrandKit {
   updatedAt: string;
 }
 
+type InvoiceStatus = "paid" | "pending" | "failed" | "refunded";
+
+interface Invoice {
+  id: string;
+  number: string | null;
+  date: string;
+  amountCents: number;
+  currency: string;
+  status: InvoiceStatus;
+  plan: "pro_monthly" | "pro_yearly";
+  url: string | null;
+}
+
 type JobStatus = "queued" | "processing" | "succeeded" | "failed";
 
 interface ConversionJob {
@@ -238,6 +261,10 @@ Body `{ email, password }` → `200 { user: User }` + sets cookie. Wrong credent
   "billing": { "provider": string, "configured": boolean } }
 ```
 
+`PATCH /auth/me` 🔐 Body (at least one) `{ name?, company?, jobTitle?, phone?, website? (http/https URL), timezone? (IANA, e.g. "Asia/Karachi"), pageSize? ("A4" | "Letter") }` → `{ user: User }`. Strings are trimmed; `null` or blank clears an optional field; `name` can't be blank. Unknown timezone → `400 VALIDATION_ERROR`.
+
+`POST /auth/change-password` 🔐 ⏱ (10/min/user, plus per-user backoff) Body `{ currentPassword, newPassword (8–128) }` → `204`. Signs out every other session and sets a fresh cookie for this one. Wrong current password → `400 VALIDATION_ERROR` (`field: "currentPassword"`), not `401`, so the web app doesn't treat it as a logout.
+
 ### Templates
 
 `GET /templates` 🔓 → `{ templates: TemplateSummary[] }`
@@ -263,8 +290,16 @@ Free plan with ≥1 project → `402 QUOTA_EXCEEDED` (`details.limit = 1`).
 
 ### Brand kit
 
-`GET /brand-kit` 🔐 → `{ brandKit: BrandKit | null }` (free users get `null` and may still read)
-`PUT /brand-kit` 🔐 ⭐ Body = `BrandKit` without `updatedAt` → `{ brandKit: BrandKit }`
+Free users can save **1** brand kit; Pro users can save **multiple** (hard cap 50). Header/footer presets inside a kit are Pro only (stripped for free).
+
+`GET /brand-kits` 🔐 → `{ brandKits: Array<BrandKit & { id: string }>, quota: { limit: number | null; used: number } }`
+`POST /brand-kits` 🔐 ⭐ Body = `BrandKit` without `updatedAt` → `201 { brandKit: BrandKit & { id } }`. At the plan limit: `402 QUOTA_EXCEEDED` `{ limit, used }`.
+`PUT /brand-kits/:id` 🔐 ⭐ Body = `BrandKit` without `updatedAt` → `{ brandKit: BrandKit & { id } }`; `404` if the kit is not the caller's.
+`DELETE /brand-kits/:id` 🔐 ⭐ → `204`; `404` if not the caller's.
+
+Legacy single-kit endpoints (act on the caller's oldest kit; kept for older clients):
+`GET /brand-kit` 🔐 → `{ brandKit: BrandKit | null }`
+`PUT /brand-kit` 🔐 ⭐ Body = `BrandKit` without `updatedAt` → `{ brandKit: BrandKit }` (creates the first kit, or overwrites it; never creates a second)
 
 ### Files
 
@@ -281,10 +316,11 @@ Note: the web app reads `.md` files locally with `FileReader` for no-login previ
 `POST /conversions/markdown-to-pdf` 🔐 ⏱ (30/min/user)
 Body:
 ```json
-{ "projectId": "optional", "title": "string", "mode": "browser" | "server",
+{ "projectId": "optional", "title": "string", "templateId": "string", "mode": "browser" | "server",
   "html": "required when mode=server: the rendered, paginated document HTML (sanitized server-side)",
   "markdown": "optional", "settings": DocumentSettings }
 ```
+- `templateId` is required: unknown → `400 VALIDATION_ERROR`; a premium template on a free plan → `403 PLAN_REQUIRED`.
 - Checks the monthly PDF quota (free: 3/month) **before** doing any work → `402 QUOTA_EXCEEDED` when exhausted.
 - `mode: "browser"` (default, highest fidelity): server records the usage event and returns a job with `status: "succeeded"` and `provider: "browser"`; the web app then prints its own paginated preview to PDF (`window.print()` with `@page` CSS).
 - `mode: "server"`: creates a `conversion_jobs` row and runs the configured `ConversionProvider.markdownToPdf()`; when it succeeds, `result.downloadUrl` is a signed URL valid for 10 minutes.
@@ -329,11 +365,39 @@ The webhook is the **source of truth** for Pro access: it updates `subscriptions
 
 `GET /billing/subscription` 🔐 → `{ subscription: Subscription | null, entitlements: Entitlements }`
 
+`POST /billing/payment-method` 🔐 → `{ url }` hosted page where the user adds or updates the card (needs an active subscription, else `404`). Card details never touch this API.
+`GET /billing/invoices` 🔐 → `{ invoices: Invoice[] }` newest first across the caller's subscriptions (empty array if they never paid). Provider failure: `502 PROVIDER_ERROR`.
+
+
 `POST /billing/cancel` 🔐 → `{ subscription: Subscription }` (cancel at period end)
 
 Mock provider only (`BILLING_PROVIDER=mock`): `checkoutUrl` points to `GET /billing/mock/complete?session=<signed>`,
 which sends a signed mock webhook through the same webhook pipeline and redirects to
 `${WEB_APP_URL}/billing?checkout=success`.
+
+### Admin
+
+All admin endpoints need a session whose user has `role: "admin"` (`401` without a session, `403 FORBIDDEN` for non-admins) and are rate limited to 120/min/user.
+Promote an account with `npm run make-admin -- <email>` in `docfinish-api` (add `--revoke` to demote).
+
+`GET /admin/overview` 🔐 admin →
+```json
+{ "stats": {
+  "users": { "total": 0, "free": 0, "pro": 0, "admins": 0, "newLast7Days": 0, "newLast30Days": 0 },
+  "content": { "projects": 0, "documents": 0 },
+  "conversions": { "total": 0, "queued": 0, "last24Hours": 0, "failedLast24Hours": 0 },
+  "usage": { "pdfExportsLast30Days": 0, "providerCostCentsLast30Days": 0 }
+} }
+```
+
+`GET /admin/users?q=&plan=&role=&page=&pageSize=` 🔐 admin → `{ users: User[], page, pageSize, total }`.
+`q` matches name or email (max 100 chars), `plan` is `free|pro`, `role` is `user|admin`, `page` starts at 1, `pageSize` 1–100 (default 25). Newest first.
+
+`GET /admin/users/:id` 🔐 admin → `{ user: User, usage: Usage, subscription: Subscription | null }`. `404 NOT_FOUND` for an unknown id.
+
+`PATCH /admin/users/:id` 🔐 admin
+Body `{ plan?: Plan, role?: "user" | "admin" }` (at least one) → `200` same shape as `GET /admin/users/:id`.
+An admin cannot change their own role (`403 FORBIDDEN`). Plan changes apply immediately; a later billing webhook can overwrite the plan of a subscriber.
 
 ## Plan limits summary
 
@@ -344,8 +408,8 @@ which sends a signed mock webhook through the same webhook pipeline and redirect
 | Projects | 1 | Unlimited + version history |
 | Templates | basic | basic + premium |
 | Header/footer text | ✅ | ✅ + reusable presets |
-| Logo / colors / fonts saved | preview only | ✅ |
-| Brand kit | ❌ | ✅ |
+| Logo / colors / fonts saved | ✅ (inside the 1 kit) | ✅ |
+| Brand kits | 1 | Multiple |
 | Google Docs export | ❌ | ✅ |
 | PDF → Markdown | ❌ | ✅ (credits later) |
 | Watermark | never | never |

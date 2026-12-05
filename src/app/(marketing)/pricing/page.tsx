@@ -33,6 +33,7 @@ export default function PricingPage() {
       <section className="bg-canvas py-16 sm:py-24">
         <Container>
           <SectionHeading
+            as="h1"
             align="center"
             eyebrow="Pricing"
             title="Simple plans. No watermarks."

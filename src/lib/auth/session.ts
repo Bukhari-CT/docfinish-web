@@ -1,10 +1,17 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { api, isApiError } from "@/lib/api/client";
 import type { MeResponse } from "@/lib/api/types";
 
 export const ME_KEY = ["auth", "me"] as const;
+
+const noopSubscribe = () => () => {};
+
+function useHydrated(): boolean {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
 
 export type SessionStatus = "loading" | "authenticated" | "guest" | "offline";
 
@@ -27,12 +34,14 @@ export function useSession() {
     staleTime: 30_000,
   });
 
+  const hydrated = useHydrated();
   let status: SessionStatus = "loading";
-  if (q.data) status = "authenticated";
+  if (!hydrated) status = "loading";
+  else if (q.data) status = "authenticated";
   else if (q.data === null) status = "guest";
   else if (q.isError) status = isApiError(q.error) && !q.error.isNetworkError ? "guest" : "offline";
 
-  const me = q.data ?? null;
+  const me = hydrated ? (q.data ?? null) : null;
   return {
     status,
     me,

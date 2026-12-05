@@ -17,6 +17,7 @@ export default function TemplatesPage() {
     <section className="bg-canvas py-16 sm:py-24">
       <Container>
         <SectionHeading
+          as="h1"
           eyebrow="Templates"
           title="Templates that make Markdown look designed."
           description="Each preview below is rendered live by the same engine that exports your PDFs. Basic templates are free; premium templates are part of Pro."

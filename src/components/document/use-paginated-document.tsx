@@ -91,7 +91,7 @@ export function usePaginatedDocument({ markdown, settings, templateId, title, de
     <div
       aria-hidden
       data-df-template={templateId}
-      style={{ ...styleVars, position: "absolute", left: -100000, top: 0, visibility: "hidden", pointerEvents: "none", contain: "layout style" }}
+      style={{ ...styleVars, position: "fixed", left: -100000, top: 0, visibility: "hidden", pointerEvents: "none", contain: "layout style" }}
     >
       <div ref={measureRef} className="df-doc" style={{ width: geometry.contentWidthPx }} />
     </div>

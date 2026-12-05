@@ -5,13 +5,35 @@
 
 export type Plan = "free" | "pro";
 
+export type Role = "user" | "admin";
+
 export interface User {
   id: string;
   email: string;
   name: string | null;
   emailVerified: boolean;
   plan: Plan;
+  role: Role;
   createdAt: string;
+  profile: UserProfile;
+}
+
+export interface UserProfile {
+  company: string | null;
+  jobTitle: string | null;
+  phone: string | null;
+  website: string | null;
+  timezone: string | null;
+  pageSize: PageSize | null;
+}
+
+export interface UpdateProfileBody extends Partial<UserProfile> {
+  name?: string;
+}
+
+export interface ChangePasswordBody {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface Entitlements {
@@ -20,6 +42,8 @@ export interface Entitlements {
   maxProjects: number | null;
   googleDocsExport: boolean;
   brandKit: boolean;
+  /** Saved brand kits allowed; null = unlimited (Pro). */
+  maxBrandKits: number | null;
   premiumTemplates: boolean;
   headerFooterPresets: boolean;
   customBranding: boolean;
@@ -147,6 +171,21 @@ export interface BrandKit {
 }
 
 export type BrandKitInput = Omit<BrandKit, "updatedAt">;
+
+export type SavedBrandKit = BrandKit & { id: string };
+
+export type InvoiceStatus = "paid" | "pending" | "failed" | "refunded";
+
+export interface Invoice {
+  id: string;
+  number: string | null;
+  date: string;
+  amountCents: number;
+  currency: string;
+  status: InvoiceStatus;
+  plan: SubscriptionPlan;
+  url: string | null;
+}
 
 export type JobStatus = "queued" | "processing" | "succeeded" | "failed";
 
@@ -301,6 +340,15 @@ export interface BrandKitResponse {
   brandKit: BrandKit | null;
 }
 
+export interface BrandKitsResponse {
+  brandKits: SavedBrandKit[];
+  quota: { limit: number | null; used: number };
+}
+
+export interface InvoicesResponse {
+  invoices: Invoice[];
+}
+
 export type UploadPurpose = "markdown" | "pdf" | "logo";
 
 export interface FileResponse {
@@ -310,6 +358,7 @@ export interface FileResponse {
 export interface MarkdownToPdfBody {
   projectId?: string;
   title: string;
+  templateId: string;
   mode: "browser" | "server";
   html?: string;
   markdown?: string;
@@ -344,6 +393,46 @@ export interface CheckoutResponse {
 export interface SubscriptionResponse {
   subscription: Subscription | null;
   entitlements: Entitlements;
+}
+
+export interface AdminStats {
+  users: {
+    total: number;
+    free: number;
+    pro: number;
+    admins: number;
+    newLast7Days: number;
+    newLast30Days: number;
+  };
+  content: { projects: number; documents: number };
+  conversions: { total: number; queued: number; last24Hours: number; failedLast24Hours: number };
+  usage: { pdfExportsLast30Days: number; providerCostCentsLast30Days: number };
+}
+
+export interface AdminOverviewResponse {
+  stats: AdminStats;
+}
+
+export interface AdminUsersResponse {
+  users: User[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface AdminUserDetailResponse {
+  user: User;
+  usage: Usage;
+  subscription: Subscription | null;
+}
+
+export interface AdminUpdateUserBody {
+  plan?: Plan;
+  role?: Role;
+}
+
+export interface PaymentMethodResponse {
+  url: string;
 }
 
 export interface CancelResponse {

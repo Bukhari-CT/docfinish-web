@@ -16,14 +16,14 @@ export function ToolPage({ tool }: { tool: NonNullable<ReturnType<typeof getTool
     <>
       <JsonLd data={faqJsonLd(tool.faq)} />
       <section className="border-b bg-paper">
-        <Container className="py-10 sm:py-12">
+        <Container className="py-7 sm:py-9">
           <Eyebrow>Free tool</Eyebrow>
           <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h1 className="font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">{tool.title}</h1>
-              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{tool.lede}</p>
+            <div className="max-w-3xl">
+              <h1 className="font-display text-3xl leading-tight font-medium tracking-tight sm:text-4xl">{tool.title}</h1>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{tool.lede}</p>
             </div>
-            <ul className="grid gap-1.5 text-sm text-muted-foreground">
+            <ul className="hidden gap-1.5 text-sm text-muted-foreground lg:grid">
               {tool.bullets.slice(0, 3).map((b) => (
                 <li key={b} className="flex items-center gap-2">
                   <Check className="size-4 text-cobalt" /> {b}
@@ -35,7 +35,7 @@ export function ToolPage({ tool }: { tool: NonNullable<ReturnType<typeof getTool
       </section>
 
       <section className="h-[calc(100dvh-4rem)] min-h-[620px] border-b" aria-label={`${tool.name} workspace`}>
-        <DocumentWorkspace mode="guest" defaultTemplateId={tool.templateId} sampleMarkdown={tool.sample} />
+        <DocumentWorkspace mode="guest" defaultTemplateId={tool.templateId} sampleMarkdown={tool.sample} startWithoutCover />
       </section>
 
       <section className="py-20">

@@ -27,7 +27,7 @@ export function Segmented<T extends string>({
           disabled={disabled}
           onClick={() => onChange(o.value)}
           className={cn(
-            "flex-1 rounded-[5px] px-2 py-1 text-[12.5px] font-medium text-muted-foreground transition-colors disabled:opacity-50",
+            "flex-1 whitespace-nowrap rounded-[5px] px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground transition-colors disabled:opacity-50",
             value === o.value && "bg-white text-ink shadow-sm",
           )}
         >

@@ -53,7 +53,7 @@ export default function ResourcesPage() {
   return (
     <section className="bg-canvas py-16 sm:py-24">
       <Container>
-        <SectionHeading eyebrow="Resources" title="Guides for finishing documents." description="Step-by-step guides for turning Markdown and AI output into documents you're proud to send." />
+        <SectionHeading as="h1" eyebrow="Resources" title="Guides for finishing documents." description="Step-by-step guides for turning Markdown and AI output into documents you're proud to send." />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {guides.map((a, i) => (

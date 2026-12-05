@@ -10,17 +10,19 @@ export function SectionHeading({
   description,
   align = "left",
   className,
+  as: Heading = "h2",
 }: {
   eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   align?: "left" | "center";
   className?: string;
+  as?: "h1" | "h2";
 }) {
   return (
     <div className={cn("max-w-2xl space-y-3", align === "center" && "mx-auto text-center", className)}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="font-display text-3xl leading-[1.12] font-medium tracking-tight text-ink sm:text-[2.6rem]">{title}</h2>
+      <Heading className="font-display text-3xl leading-[1.12] font-medium tracking-tight text-ink sm:text-[2.6rem]">{title}</Heading>
       {description && <p className="text-[17px] leading-relaxed text-muted-foreground">{description}</p>}
     </div>
   );
