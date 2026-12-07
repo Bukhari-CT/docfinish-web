@@ -351,3 +351,26 @@
   border-color: color-mix(in srgb, var(--df-cover-color, var(--df-text)) 20%, transparent);
 }
 
+
+.df-doc blockquote.df-callout {
+  --df-callout: #2f5fb3;
+  border-left-color: var(--df-callout);
+  background: color-mix(in srgb, var(--df-callout) 8%, #fff);
+}
+.df-doc .df-callout-tip { --df-callout: #1f7a4d; }
+.df-doc .df-callout-important { --df-callout: #6b3fa0; }
+.df-doc .df-callout-warning { --df-callout: #a96a00; }
+.df-doc .df-callout-caution { --df-callout: #b3261e; }
+.df-doc .df-callout-title {
+  margin: 0 0 0.3em;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--df-callout);
+}
+.df-doc mark {
+  background: #fff1a8;
+  color: inherit;
+  padding: 0 0.15em;
+}
