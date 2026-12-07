@@ -15,6 +15,10 @@ export interface PaginateOptions {
   titlePage: boolean;
   /** Logo placed at the top of the first page (logo.placement === "title"). */
   titleLogo?: { dataUrl: string; heightMm: number } | null;
+  /** Page number shown on the first page (pageNumbers.startAt), used to fill the table of contents. */
+  firstPageNumber?: number;
+  /** Accent color handed to diagram rendering so diagrams match the template. */
+  accentColor?: string;
   /** Abort when a newer pagination run starts. */
   isStale?: () => boolean;
 }
@@ -175,7 +179,7 @@ export async function paginate(root: HTMLElement, html: string, opts: PaginateOp
     root.insertBefore(wrap, root.firstChild);
   }
 
-  await renderMermaidBlocks(root);
+  await renderMermaidBlocks(root, opts.accentColor);
   if (opts.isStale?.()) return null;
   await Promise.all([waitForImages(root), waitForFonts()]);
   if (opts.isStale?.()) return null;
@@ -184,8 +188,25 @@ export async function paginate(root: HTMLElement, html: string, opts: PaginateOp
   const { blocks, els, codeLines } = measure(root);
   const plan = distributeBlocks(blocks, opts.contentHeightPx);
 
-  return plan.map((placements, pageIndex) => ({
+  const pages = plan.map((placements, pageIndex) => ({
     html: placements.map((p) => fragmentHtml(els[p.block], p, codeLines.get(p.block))).join("\n"),
     isCover: hasCover && pageIndex === 0,
   }));
+
+  const pageOf = new Map<string, number>();
+  const first = opts.firstPageNumber ?? 1;
+  plan.forEach((placements, pageIndex) => {
+    for (const p of placements) {
+      const el = els[p.block];
+      const ids = [el.id, ...Array.from(el.querySelectorAll("[id]")).map((n) => n.id)].filter(Boolean);
+      for (const id of ids) if (!pageOf.has(id)) pageOf.set(id, first + pageIndex);
+    }
+  });
+  if (pageOf.size === 0) return pages;
+  const tocPage = /(<span class="df-toc-page" data-target="([^"]+)">)\d*(<\/span>)/g;
+  return pages.map((page) =>
+    page.html.includes("df-toc-page")
+      ? { ...page, html: page.html.replace(tocPage, (_m, open, id, close) => `${open}${pageOf.get(id) ?? ""}${close}`) }
+      : page,
+  );
 }

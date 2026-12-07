@@ -8,8 +8,19 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { VFile } from "vfile";
 import { visit } from "unist-util-visit";
-import { rehypeCallouts, rehypeInlineExtras, stripFrontMatter } from "@/lib/markdown/extensions";
+import {
+  rehypeCallouts,
+  rehypeCharts,
+  rehypeColumns,
+  rehypeDefinitionLists,
+  rehypeHeadingsAndToc,
+  rehypeImages,
+  rehypeInlineExtras,
+} from "@/lib/markdown/extensions";
+import { parseFrontMatter } from "@/lib/markdown/frontmatter";
+import { normalizeColumns } from "@/lib/markdown/layout";
 import { normalizePageBreaks, PAGE_BREAK_SENTINEL } from "@/lib/pagination/pagebreaks";
 
 type Schema = typeof defaultSchema;
@@ -83,7 +94,12 @@ const processor = unified()
   .use(rehypeSanitize, sanitizeSchema)
   .use(rehypeExternalLinks)
   .use(rehypeCallouts)
+  .use(rehypeColumns)
+  .use(rehypeDefinitionLists)
+  .use(rehypeImages)
   .use(rehypeInlineExtras)
+  .use(rehypeCharts)
+  .use(rehypeHeadingsAndToc)
   .use(rehypeKatex, katexOptions)
   .use(rehypeHighlight, { detect: false, plainText: ["mermaid", "text", "txt", "plain"], ignoreMissing: true } as never)
   .use(rehypeStringify)
@@ -92,7 +108,9 @@ const processor = unified()
 /** Render Markdown to a sanitized HTML string. Synchronous; safe on server and client. */
 export function renderMarkdown(markdown: string): string {
   try {
-    return String(processor.processSync(normalizePageBreaks(stripFrontMatter(markdown ?? ""))));
+    const { body, meta } = parseFrontMatter(markdown ?? "");
+    const file = new VFile({ value: normalizeColumns(normalizePageBreaks(body)), data: { meta } });
+    return String(processor.processSync(file));
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return `<p class="df-render-error">Could not render this document: ${escapeHtml(msg)}</p>`;

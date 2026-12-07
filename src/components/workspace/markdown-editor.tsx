@@ -4,7 +4,9 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
-import { useMemo } from "react";
+import { useMemo, type MutableRefObject } from "react";
+import { applyMarkdownAction } from "@/lib/markdown/editing";
+import type { EditorHandle } from "@/lib/markdown/snippets";
 
 const theme = EditorView.theme({
   "&": { height: "100%", fontSize: "13px", backgroundColor: "transparent" },
@@ -26,10 +28,12 @@ export default function MarkdownEditor({
   value,
   onChange,
   readOnly,
+  handleRef,
 }: {
   value: string;
   onChange: (v: string) => void;
   readOnly?: boolean;
+  handleRef?: MutableRefObject<EditorHandle | null>;
 }) {
   const extensions = useMemo(
     () => [markdown({ base: markdownLanguage, codeLanguages: languages }), EditorView.lineWrapping, theme],
@@ -45,6 +49,14 @@ export default function MarkdownEditor({
       className="h-full"
       basicSetup={{ foldGutter: false, highlightActiveLineGutter: true, lineNumbers: true, autocompletion: false }}
       aria-label="Markdown source"
+      onCreateEditor={(view) => {
+        if (handleRef) {
+          handleRef.current = {
+            run: (action) => applyMarkdownAction(view, action),
+            focus: () => view.focus(),
+          };
+        }
+      }}
     />
   );
 }
