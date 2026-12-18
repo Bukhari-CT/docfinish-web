@@ -46,3 +46,8 @@ next-env.d.ts
 /e2e-results/
 
 .storage-e2e/
+
+# cloudflare / opennext
+.open-next/
+.wrangler/
+.dev.vars
