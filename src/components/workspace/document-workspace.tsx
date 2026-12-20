@@ -202,7 +202,7 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
     initialVersion: isGuest ? null : props.project.version,
     enabled: !isGuest,
     onError: (e) => {
-      if (isApiError(e) && e.isPlanRequired) gate.requireUpgrade({ reason: "Premium templates are part of DocFinish Pro. Switch to a basic template to keep saving." });
+      if (isApiError(e) && e.isPlanRequired) gate.requireUpgrade({ reason: "Premium templates are part of MDFinal Pro. Switch to a basic template to keep saving." });
       else if (isApiError(e) && e.isUnauthenticated) gate.requireAuth({ title: "Your session expired", reason: "Log in again to keep saving." });
       else toast.error("Couldn't save", { description: errorMessage(e) });
     },
@@ -332,10 +332,10 @@ export function DocumentWorkspace(props: DocumentWorkspaceProps) {
 
   const proOnly = (feature: string) => {
     if (session.status !== "authenticated") {
-      gate.requireAuth({ title: "Create an account", reason: `${feature} is available on DocFinish Pro. Start with a free account.` });
+      gate.requireAuth({ title: "Create an account", reason: `${feature} is available on MDFinal Pro. Start with a free account.` });
       return;
     }
-    gate.requireUpgrade({ reason: `${feature} is part of DocFinish Pro.` });
+    gate.requireUpgrade({ reason: `${feature} is part of MDFinal Pro.` });
   };
 
   function needsAccountForBrandKit(): boolean {

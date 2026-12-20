@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repository (DocFinish web app). Conventions follow `mc-web` where they apply.
+Guidance for Claude Code in this repository (MDFinal web app). Conventions follow `mc-web` where they apply.
 Read `AGENTS.md` too: this Next.js version (16, Cache Components) has breaking changes, check `node_modules/next/dist/docs/` first.
 
 ## Commands

@@ -65,7 +65,7 @@ A PDF page is far narrower than a wide monitor. Tables with more than five or si
 
 ### Control page breaks explicitly
 
-Automatic pagination is good, but you know your document better than any algorithm. DocFinish supports three manual page-break markers:
+Automatic pagination is good, but you know your document better than any algorithm. MDFinal supports three manual page-break markers:
 
 | Marker | Where it comes from | Example |
 | --- | --- | --- |
@@ -284,7 +284,7 @@ These three tools overlap, but they are good at different things.
 | Editor | Writing and restructuring long documents | \`.md\` file |
 | Converter | Delivering to people who do not use Markdown | PDF or Google Doc |
 
-DocFinish combines the first and third: you view and lightly edit in the browser, then export to PDF, or to Google Docs on Pro, when the document is ready for someone else.
+MDFinal combines the first and third: you view and lightly edit in the browser, then export to PDF, or to Google Docs on Pro, when the document is ready for someone else.
 
 ## Checklist before you share a Markdown file
 
@@ -616,7 +616,7 @@ PDF to Markdown closes the loop: PDF in, editable Markdown in the middle, polish
       },
       {
         q: "Will the PDF have a watermark?",
-        a: "No. DocFinish never adds a watermark, on Free or Pro.",
+        a: "No. MDFinal never adds a watermark, on Free or Pro.",
       },
       {
         q: "Can I add my logo?",
@@ -1497,7 +1497,7 @@ They also solve practical problems. Printed pages get separated. PDFs get forwar
 
 Markdown describes content: headings, paragraphs, lists, tables. It has no concept of pages, so there is no Markdown syntax for a running header, a footer or a page number. Those belong to the page layout, which is decided when the document is rendered.
 
-That is why, when you convert Markdown to PDF, headers and footers are set in the export settings rather than in the text. In DocFinish, you set them once in the editor and they appear on every page of the paginated preview and the exported PDF.
+That is why, when you convert Markdown to PDF, headers and footers are set in the export settings rather than in the text. In MDFinal, you set them once in the editor and they appear on every page of the paginated preview and the exported PDF.
 
 ## Step-by-step: adding headers and footers
 

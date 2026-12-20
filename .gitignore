@@ -34,8 +34,6 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo
@@ -47,7 +45,3 @@ next-env.d.ts
 
 .storage-e2e/
 
-# cloudflare / opennext
-.open-next/
-.wrangler/
-.dev.vars

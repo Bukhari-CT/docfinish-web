@@ -68,7 +68,7 @@ export function PricingPlans() {
       <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
         <div className="flex flex-col rounded-2xl border bg-white p-8">
           <h2 className="text-lg font-semibold">Free</h2>
-          <p className="mt-1 text-sm text-muted-foreground">For trying DocFinish and occasional documents.</p>
+          <p className="mt-1 text-sm text-muted-foreground">For trying MDFinal and occasional documents.</p>
           <p className="mt-6 font-display text-5xl font-medium">$0</p>
           <p className="mt-1 text-sm text-muted-foreground">forever</p>
           <ul className="mt-8 flex-1 space-y-3 text-[15px]">

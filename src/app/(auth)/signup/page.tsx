@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Create your free account",
-  description: "Sign up for DocFinish free: three PDF exports a month, basic templates, and no watermarks.",
+  description: "Sign up for MDFinal free: three PDF exports a month, basic templates, and no watermarks.",
   path: "/signup",
 });
 

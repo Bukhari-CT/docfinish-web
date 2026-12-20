@@ -16,7 +16,7 @@ export function formatMoney(cents: number, currency: string): string {
 }
 
 export function planLabel(plan: SubscriptionPlan): string {
-  return plan === "pro_yearly" ? "DocFinish Pro · yearly" : "DocFinish Pro · monthly";
+  return plan === "pro_yearly" ? "MDFinal Pro · yearly" : "MDFinal Pro · monthly";
 }
 
 export function invoiceLabel(invoice: Pick<Invoice, "number" | "id">): string {

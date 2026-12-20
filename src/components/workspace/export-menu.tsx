@@ -86,7 +86,7 @@ export function ExportMenu({ doc, settings, templateId, title, markdown, project
   /** Common gate for anything that records usage. Returns false if the user was prompted. */
   const ensureAllowed = (featureLabel: string): boolean => {
     if (session.status === "offline") {
-      toast.error("DocFinish is unreachable right now", { description: "Exports need a connection to verify your plan. Your draft is safe." });
+      toast.error("MDFinal is unreachable right now", { description: "Exports need a connection to verify your plan. Your draft is safe." });
       return false;
     }
     if (session.status !== "authenticated") {
@@ -120,7 +120,7 @@ export function ExportMenu({ doc, settings, templateId, title, markdown, project
         return;
       }
       if (e.isPlanRequired) {
-        gate.requireUpgrade({ reason: `${feature} is part of DocFinish Pro.` });
+        gate.requireUpgrade({ reason: `${feature} is part of MDFinal Pro.` });
         return;
       }
     }
@@ -212,12 +212,12 @@ export function ExportMenu({ doc, settings, templateId, title, markdown, project
 
   function openGoogle() {
     if (session.status === "offline") {
-      toast.error("DocFinish is unreachable right now");
+      toast.error("MDFinal is unreachable right now");
       return;
     }
     if (session.status !== "authenticated") {
       beforeAuthPrompt?.();
-      gate.requireAuth({ title: "Sign in to export to Google Docs", reason: "Google Docs export is part of DocFinish Pro." });
+      gate.requireAuth({ title: "Sign in to export to Google Docs", reason: "Google Docs export is part of MDFinal Pro." });
       return;
     }
     if (!session.entitlements?.googleDocsExport) {
@@ -398,12 +398,12 @@ export function ExportMenu({ doc, settings, templateId, title, markdown, project
             <div className="rounded-lg border bg-paper p-4 text-sm">
               <p className="font-medium">Google export isn&apos;t active yet</p>
               <p className="mt-1 text-muted-foreground">
-                Google Docs export activates once this DocFinish workspace connects its Google credentials. PDF export works in the meantime.
+                Google Docs export activates once this MDFinal workspace connects its Google credentials. PDF export works in the meantime.
               </p>
             </div>
           ) : google.kind === "not-connected" ? (
             <div className="space-y-3 text-sm">
-              <p className="text-muted-foreground">Connect your Google account once. DocFinish only gets access to files it creates.</p>
+              <p className="text-muted-foreground">Connect your Google account once. MDFinal only gets access to files it creates.</p>
               <Button variant="accent" asChild>
                 <a href={api.google.connectUrl()}>Connect Google</a>
               </Button>

@@ -17,7 +17,7 @@ export interface ToolConfig {
 
 const AI_SAMPLE = `# Q4 Customer Onboarding Plan
 
-*Drafted with an AI assistant, finished in DocFinish.*
+*Drafted with an AI assistant, finished in MDFinal.*
 
 ## Summary
 
@@ -111,7 +111,7 @@ export const TOOLS: Record<string, ToolConfig & { sample?: string }> = {
     metaTitle: "AI Markdown to PDF — Polish Claude & ChatGPT Output",
     description:
       "Turn Markdown from Claude, ChatGPT, or Codex into a branded PDF with your logo, headers, footers, and page numbers. Free preview, no watermark.",
-    lede: "AI assistants write great Markdown. DocFinish turns it into a branded document—cover page, headers, footers, and page numbers—in under a minute.",
+    lede: "AI assistants write great Markdown. MDFinal turns it into a branded document—cover page, headers, footers, and page numbers—in under a minute.",
     templateId: "client-proposal",
     article: "ai-markdown-to-pdf",
     sample: AI_SAMPLE,
@@ -134,11 +134,11 @@ export const TOOLS: Record<string, ToolConfig & { sample?: string }> = {
     lede: "Preview your Markdown here, then send an editable Google Doc to your Drive with headings, lists, tables, and headers and footers preserved.",
     templateId: "meeting-notes",
     article: "markdown-to-google-docs",
-    steps: ["Paste your Markdown and preview it.", "Connect Google once (DocFinish only accesses files it creates).", "Choose Export → Google Docs.", "Open the new doc in your Drive."],
+    steps: ["Paste your Markdown and preview it.", "Connect Google once (MDFinal only accesses files it creates).", "Choose Export → Google Docs.", "Open the new doc in your Drive."],
     bullets: ["Headings, bold, italic, links, and code", "Bullet, numbered, and checklist items", "Tables and blockquotes", "Header and footer text"],
     faq: [
-      { q: "Is Google Docs export free?", a: "Google Docs export is part of DocFinish Pro. Previewing and PDF export are available on the free plan." },
-      { q: "What access does DocFinish need?", a: "Only the drive.file scope, which lets DocFinish see and manage files it creates for you—not the rest of your Drive." },
+      { q: "Is Google Docs export free?", a: "Google Docs export is part of MDFinal Pro. Previewing and PDF export are available on the free plan." },
+      { q: "What access does MDFinal need?", a: "Only the drive.file scope, which lets MDFinal see and manage files it creates for you—not the rest of your Drive." },
       { q: "Will Mermaid diagrams appear in Google Docs?", a: "Google Docs export focuses on text structure. Diagrams render in the PDF export." },
     ],
   },

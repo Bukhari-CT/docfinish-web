@@ -1,9 +1,9 @@
-# DocFinish API Contract (v1)
+# MDFinal API Contract (v1)
 
-This document is the contract between `docfinish-web` (Next.js, Vercel) and `docfinish-api` (Fastify, Render).
+This document is the contract between `mdfinal-web` (Next.js, Render) and `docfinish-api` (Fastify, Render).
 Both repositories keep a copy. When it changes, update both.
 
-- Production base URL: `https://api.docfinish.com`
+- Production base URL: `https://api.mdfinal.com`
 - Local base URL: `http://localhost:4000` (web runs on `http://localhost:3000`)
 - All request and response bodies are JSON (`application/json`) unless noted.
 - Timestamps are ISO-8601 strings (UTC).
@@ -15,7 +15,7 @@ Both repositories keep a copy. When it changes, update both.
 - Session-based. `POST /auth/login` and `POST /auth/register` set an HTTP-only cookie `df_session`
   (opaque random token, stored hashed in the `sessions` table, 30-day rolling expiry).
 - Cookie attributes: `HttpOnly; SameSite=Lax; Path=/; Secure` (Secure off in local dev);
-  `Domain=.docfinish.com` in production (configurable via `COOKIE_DOMAIN`).
+  `Domain=.mdfinal.com` in production (configurable via `COOKIE_DOMAIN`).
 - The web client always sends `credentials: "include"`.
 
 ### CSRF protection
@@ -27,7 +27,7 @@ X-DocFinish-Client: web
 ```
 
 The custom header forces a CORS preflight, and CORS only allows origins in `CORS_ORIGINS`
-(`https://app.docfinish.com,https://www.docfinish.com` in production). Requests without it get `403 CSRF_REJECTED`.
+(`https://app.mdfinal.com,https://www.mdfinal.com` in production). Requests without it get `403 CSRF_REJECTED`.
 Exempt: `POST /billing/webhook/:provider`, `GET /google/callback`.
 
 ### Errors

@@ -1,5 +1,5 @@
 /**
- * Starter Markdown documents for each DocFinish template.
+ * Starter Markdown documents for each MDFinal template.
  * Content is fictional; edit freely.
  */
 

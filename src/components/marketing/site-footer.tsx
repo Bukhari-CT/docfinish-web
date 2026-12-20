@@ -50,7 +50,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© 2026 DocFinish. All rights reserved.</span>
+          <span>© 2026 MDFinal. All rights reserved.</span>
           <span>No watermarks. Ever.</span>
         </div>
       </div>
