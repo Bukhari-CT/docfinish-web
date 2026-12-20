@@ -203,7 +203,7 @@ function BillingInner() {
         <Card className="mb-8">
           <CardHeader>
             <div className="flex items-center gap-2">
-              <CardTitle className="text-xl">{isPro ? "DocFinish Pro" : "Free plan"}</CardTitle>
+              <CardTitle className="text-xl">{isPro ? "MDFinal Pro" : "Free plan"}</CardTitle>
               {s && <Badge variant={STATUS_BADGE[s.status].variant}>{STATUS_BADGE[s.status].label}</Badge>}
             </div>
             <CardDescription>
@@ -234,7 +234,7 @@ function BillingInner() {
               <CreditCard className="size-4" /> Payment method
             </CardTitle>
             <CardDescription>
-              Add a card or replace the one on file. You enter it on our payment provider&apos;s secure page, so DocFinish never sees your
+              Add a card or replace the one on file. You enter it on our payment provider&apos;s secure page, so MDFinal never sees your
               card number.
             </CardDescription>
           </CardHeader>

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mdfinal-web
+    runtime: node
+    plan: free # free = 512 MB RAM and sleeps after ~15 min idle; use starter if the build runs out of memory
+    region: oregon
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - { key: NEXT_PUBLIC_API_BASE_URL, value: https://api.mdfinal.com }
+      - { key: NEXT_PUBLIC_SITE_URL, value: https://www.mdfinal.com }

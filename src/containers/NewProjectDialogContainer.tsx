@@ -56,7 +56,7 @@ export function NewProjectDialogContainer({
         onOpenChange(false);
         gate.requireUpgrade({ title: "Free includes one project", reason: "Upgrade to Pro for unlimited projects with version history.", quota: e.quota });
       } else if (isApiError(e) && e.isPlanRequired) {
-        gate.requireUpgrade({ reason: "That template is part of DocFinish Pro." });
+        gate.requireUpgrade({ reason: "That template is part of MDFinal Pro." });
       } else toast.error("Couldn't create the project", { description: errorMessage(e) });
     },
   });

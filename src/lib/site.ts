@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.docfinish.com").replace(/\/+$/, "");
-export const SITE_NAME = "DocFinish";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.mdfinal.com").replace(/\/+$/, "");
+export const SITE_NAME = "MDFinal";
 export const SITE_TAGLINE = "Turn AI Markdown into client-ready PDFs and Google Docs.";
 
 /** Single source of truth for prices shown in the UI. Billing itself is handled by the API. */

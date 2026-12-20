@@ -1,5 +1,5 @@
 /**
- * Types mirrored 1:1 from docs/API.md (DocFinish API Contract v1).
+ * Types mirrored 1:1 from docs/API.md (MDFinal API Contract v1).
  * When the contract changes, update docs/API.md and this file together.
  */
 

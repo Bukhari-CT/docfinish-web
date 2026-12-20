@@ -80,7 +80,7 @@ export function PdfToMarkdownTool() {
       <div className="flex items-start gap-3 rounded-2xl border bg-white p-8">
         <WifiOff className="mt-0.5 size-5 text-warning" />
         <div>
-          <p className="font-medium">DocFinish is temporarily unreachable</p>
+          <p className="font-medium">MDFinal is temporarily unreachable</p>
           <p className="mt-1 text-muted-foreground">PDF conversion runs on our servers. Please try again in a moment—other tools still work offline.</p>
         </div>
       </div>
@@ -97,7 +97,7 @@ export function PdfToMarkdownTool() {
           </Badge>
           <h2 className="mt-4 font-display text-2xl font-medium">Extract clean Markdown from any PDF</h2>
           <p className="mt-3 leading-relaxed text-muted-foreground">
-            Upload a PDF up to 20 MB and get structured Markdown—headings, lists, and tables—ready to edit, re-brand, and export again. PDF to Markdown runs on our servers, so it&apos;s part of DocFinish Pro.
+            Upload a PDF up to 20 MB and get structured Markdown—headings, lists, and tables—ready to edit, re-brand, and export again. PDF to Markdown runs on our servers, so it&apos;s part of MDFinal Pro.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {guest ? (

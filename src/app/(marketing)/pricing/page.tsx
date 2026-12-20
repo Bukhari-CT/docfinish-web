@@ -9,12 +9,12 @@ import { pageMetadata, PRICING } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pricing — Free and Pro Plans",
-  description: `DocFinish is free to start with 3 watermark-free PDF exports a month. Pro is $${PRICING.monthly}/month or $${PRICING.yearly}/year for unlimited exports and Google Docs.`,
+  description: `MDFinal is free to start with 3 watermark-free PDF exports a month. Pro is $${PRICING.monthly}/month or $${PRICING.yearly}/year for unlimited exports and Google Docs.`,
   path: "/pricing",
 });
 
 const FAQ = [
-  { q: "Do free PDFs have a watermark?", a: "No. DocFinish never adds a watermark, on the free plan or on Pro." },
+  { q: "Do free PDFs have a watermark?", a: "No. MDFinal never adds a watermark, on the free plan or on Pro." },
   { q: "What counts as a PDF export?", a: "Each PDF export (print-exact or server PDF) counts once. Free accounts get 3 per calendar month, resetting on the 1st (UTC)." },
   { q: "Can I preview without paying?", a: "Yes. Everyone can preview documents, templates (including premium ones), and branding. Pro is needed to save brand kits, export premium templates, and export to Google Docs." },
   { q: "Can I cancel anytime?", a: "Yes. Cancel from the billing page and keep Pro until the end of your current period." },
@@ -37,7 +37,7 @@ export default function PricingPage() {
             align="center"
             eyebrow="Pricing"
             title="Simple plans. No watermarks."
-            description="Start free. Upgrade when DocFinish becomes part of how you deliver work."
+            description="Start free. Upgrade when MDFinal becomes part of how you deliver work."
             className="mb-12"
           />
           <PricingPlans />

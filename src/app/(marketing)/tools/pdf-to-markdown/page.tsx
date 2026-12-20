@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const FAQ = [
-  { q: "Is PDF to Markdown free?", a: "PDF to Markdown runs on DocFinish servers, so it's included with Pro. Markdown to PDF and the viewer are free." },
+  { q: "Is PDF to Markdown free?", a: "PDF to Markdown runs on MDFinal servers, so it's included with Pro. Markdown to PDF and the viewer are free." },
   { q: "What happens to my uploaded PDF?", a: "Uploads are temporary and expire after 24 hours unless attached to a saved project." },
   { q: "Does it work on scanned PDFs?", a: "Results are best on PDFs with selectable text. Scanned images may produce limited text." },
 ];

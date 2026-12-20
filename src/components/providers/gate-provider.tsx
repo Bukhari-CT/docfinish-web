@@ -64,7 +64,7 @@ export function GateProvider({ children }: { children: React.ReactNode }) {
             <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-[#fbf3dc] text-[#7a5a12]">
               <Sparkles className="size-5" />
             </div>
-            <DialogTitle>{upgrade?.title ?? "Upgrade to DocFinish Pro"}</DialogTitle>
+            <DialogTitle>{upgrade?.title ?? "Upgrade to MDFinal Pro"}</DialogTitle>
             <DialogDescription>{upgrade?.reason}</DialogDescription>
           </DialogHeader>
           {q && (q.limit !== undefined || q.used !== undefined) && (

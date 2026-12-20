@@ -103,7 +103,7 @@ export function isApiError(e: unknown): e is ApiError {
 /** Human-friendly message for any thrown value. */
 export function errorMessage(e: unknown, fallback = "Something went wrong. Please try again."): string {
   if (isApiError(e)) {
-    if (e.isNetworkError) return "We couldn't reach DocFinish. Check your connection and try again.";
+    if (e.isNetworkError) return "We couldn't reach MDFinal. Check your connection and try again.";
     if (e.code === "RATE_LIMITED") {
       return e.retryAfter
         ? `Too many requests. Try again in ${e.retryAfter}s.`

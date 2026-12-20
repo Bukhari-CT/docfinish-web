@@ -16,9 +16,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className, href = "/", inverse }: { className?: string; href?: string; inverse?: boolean }) {
   return (
-    <Link href={href} className={cn("flex items-center gap-2", className)} aria-label="DocFinish home">
+    <Link href={href} className={cn("flex items-center gap-2", className)} aria-label="MDFinal home">
       <LogoMark />
-      <span className={cn("font-display text-[19px] font-medium tracking-tight", inverse ? "text-white" : "text-navy")}>DocFinish</span>
+      <span className={cn("font-display text-[19px] font-medium tracking-tight", inverse ? "text-white" : "text-navy")}>MDFinal</span>
     </Link>
   );
 }

@@ -105,7 +105,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {mode === "login" ? "Log in" : "Create free account"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
-        {mode === "login" ? "New to DocFinish? " : "Already have an account? "}
+        {mode === "login" ? "New to MDFinal? " : "Already have an account? "}
         <Link href={`${other}${nextQuery}`} className="font-medium text-cobalt hover:underline">
           {mode === "login" ? "Create an account" : "Log in"}
         </Link>

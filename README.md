@@ -1,8 +1,8 @@
-# docfinish-web
+# mdfinal-web
 
-Frontend for **DocFinish**: turn AI-generated Markdown into client-ready PDFs and Google Docs.
-Next.js (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Radix UI primitives. Deploys to Vercel
-at `app.docfinish.com` / `www.docfinish.com`.
+Frontend for **MDFinal**: turn AI-generated Markdown into client-ready PDFs and Google Docs.
+Next.js (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Radix UI primitives. Deploys to Render
+at `app.mdfinal.com` / `www.mdfinal.com`.
 
 Markdown rendering, pagination, Mermaid and math all run **locally in the browser**. The app calls only the
 Fastify API (`docfinish-api`); no third-party keys or credentials exist in this repo or its bundles.
@@ -50,10 +50,10 @@ src/components/workspace   editor, settings, export  src/lib/templates   8 templ
 * Google Docs export shows an explanatory disabled state until the API reports Google as configured.
 * After checkout the app re-reads entitlements; Pro is granted by the payment webhook, not by the redirect.
 
-## Deploy to Vercel
+## Deploy to Render
 
-1. Import the repo in Vercel (framework: Next.js; defaults are fine).
-2. Environment variables: `NEXT_PUBLIC_API_BASE_URL=https://api.docfinish.com`, `NEXT_PUBLIC_SITE_URL=https://www.docfinish.com`.
-3. Add domains `app.docfinish.com` and `www.docfinish.com` (redirect one to the other if you prefer a single host).
-4. In the API set `CORS_ORIGINS` / `WEB_APP_URL` to the deployed origins and `COOKIE_DOMAIN=.docfinish.com` so the session
+1. Create a Render web service from this repo (`render.yaml` is included): build `npm ci && npm run build`, start `npm start`, `NODE_VERSION=24`.
+2. Environment variables (set before the first build, they are inlined at build time): `NEXT_PUBLIC_API_BASE_URL=https://api.mdfinal.com`, `NEXT_PUBLIC_SITE_URL=https://www.mdfinal.com`.
+3. Add domains `app.mdfinal.com` and `www.mdfinal.com` (redirect one to the other if you prefer a single host).
+4. In the API set `WEB_APP_URL` to the deployed web origin and `COOKIE_DOMAIN=.mdfinal.com` so the session
    cookie is shared between `app.` and `api.`.

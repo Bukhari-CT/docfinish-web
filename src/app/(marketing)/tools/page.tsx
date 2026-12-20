@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Free Markdown Tools — PDF, Viewer, Google Docs",
-  description: "Free Markdown tools from DocFinish: convert Markdown to PDF, view Markdown as pages, polish AI output, export to Google Docs, and extract Markdown from PDFs.",
+  description: "Free Markdown tools from MDFinal: convert Markdown to PDF, view Markdown as pages, polish AI output, export to Google Docs, and extract Markdown from PDFs.",
   path: "/tools",
 });
 

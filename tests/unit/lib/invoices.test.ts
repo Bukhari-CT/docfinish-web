@@ -12,8 +12,8 @@ describe("invoices helpers", () => {
   });
 
   it("labels plans", () => {
-    expect(planLabel("pro_monthly")).toBe("DocFinish Pro · monthly");
-    expect(planLabel("pro_yearly")).toBe("DocFinish Pro · yearly");
+    expect(planLabel("pro_monthly")).toBe("MDFinal Pro · monthly");
+    expect(planLabel("pro_yearly")).toBe("MDFinal Pro · yearly");
   });
 
   it("uses the invoice number, else a short id", () => {

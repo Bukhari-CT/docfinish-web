@@ -11,7 +11,7 @@ test.describe("billing flow with the mock provider", () => {
     await expect(page.getByText("Free plan")).toBeVisible();
     await page.getByRole("button", { name: /Upgrade|Get Pro|Start/i }).first().click();
     await page.waitForURL(/\/billing\?checkout=success/);
-    await expect(page.getByText("DocFinish Pro")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("MDFinal Pro")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("button", { name: "Cancel subscription" })).toBeVisible();
     await page.getByRole("button", { name: "Cancel subscription" }).click();
     await expect(page.getByRole("dialog")).toContainText("Cancel your subscription?");
@@ -20,7 +20,7 @@ test.describe("billing flow with the mock provider", () => {
     await page.getByRole("button", { name: "Cancel subscription" }).click();
     await page.getByRole("dialog").getByRole("button", { name: /Cancel subscription/ }).click();
     await expect(page.getByText("Subscription canceled")).toBeVisible();
-    await expect(page.getByText("DocFinish Pro")).toBeVisible();
+    await expect(page.getByText("MDFinal Pro")).toBeVisible();
   });
 
   test("yearly plan can be selected before checkout", async ({ page, context }) => {

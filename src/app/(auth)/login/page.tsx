@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Log in",
-  description: "Log in to DocFinish to export PDFs, save projects, and manage your brand kit.",
+  description: "Log in to MDFinal to export PDFs, save projects, and manage your brand kit.",
   path: "/login",
 });
 

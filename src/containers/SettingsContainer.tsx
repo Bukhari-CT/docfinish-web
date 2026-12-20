@@ -195,7 +195,7 @@ function SettingsInner() {
               {!isPro && <Badge variant="pro">Pro</Badge>}
             </div>
             <CardDescription>
-              Export documents as editable Google Docs. DocFinish only gets access to files it creates in your Drive.
+              Export documents as editable Google Docs. MDFinal only gets access to files it creates in your Drive.
             </CardDescription>
           </CardHeader>
           <CardContent>

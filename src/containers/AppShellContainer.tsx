@@ -77,7 +77,7 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
         <LogoMark className="size-10" />
-        <h1 className="font-display text-2xl text-navy">We can&apos;t reach DocFinish right now</h1>
+        <h1 className="font-display text-2xl text-navy">We can&apos;t reach MDFinal right now</h1>
         <p className="max-w-sm text-sm text-muted-foreground">Check your connection, then try again. Your editor drafts are safe.</p>
         <Button onClick={() => void session.refetch()}>Try again</Button>
       </div>
@@ -92,7 +92,7 @@ export function AppShellContainer({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-dvh bg-canvas">
         <aside className="hidden w-14 shrink-0 flex-col items-center gap-1 bg-navy py-3 md:flex">
-          <Link href="/dashboard" aria-label="DocFinish dashboard" className="mb-3">
+          <Link href="/dashboard" aria-label="MDFinal dashboard" className="mb-3">
             <LogoMark className="size-8" />
           </Link>
           {NAV.slice(0, 3).map((n) => (

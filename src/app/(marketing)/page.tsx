@@ -12,7 +12,7 @@ import { absoluteUrl, pageMetadata, PRICING, SITE_NAME } from "@/lib/site";
 import { TEMPLATES } from "@/lib/templates";
 
 export const metadata: Metadata = pageMetadata({
-  title: "DocFinish — Turn AI Markdown into client-ready PDFs and Google Docs",
+  title: "MDFinal — Turn AI Markdown into client-ready PDFs and Google Docs",
   description:
     "Paste Markdown from Claude, ChatGPT, or Codex and get a branded, paginated document with headers, footers, and page numbers. Export to PDF or Google Docs.",
   path: "/",
@@ -35,10 +35,10 @@ const FEATURES = [
 ];
 
 const FAQ = [
-  { q: "Do I need an account to try DocFinish?", a: "No. The Markdown viewer and PDF tools preview your document without logging in, and your draft is saved in your browser. You need a free account to export." },
-  { q: "Is my Markdown uploaded to your servers?", a: "Rendering and preview happen locally in your browser. Content is only sent to DocFinish when you save a project, use server PDF rendering, or export to Google Docs." },
+  { q: "Do I need an account to try MDFinal?", a: "No. The Markdown viewer and PDF tools preview your document without logging in, and your draft is saved in your browser. You need a free account to export." },
+  { q: "Is my Markdown uploaded to your servers?", a: "Rendering and preview happen locally in your browser. Content is only sent to MDFinal when you save a project, use server PDF rendering, or export to Google Docs." },
   { q: "Do free PDFs have a watermark?", a: "No. Free and Pro PDFs never have a watermark. Free includes 3 PDF exports per month." },
-  { q: "Will the PDF look exactly like the preview?", a: "Yes. DocFinish paginates the document into real-sized pages and prints those same pages, so page breaks, headers, and footers match the preview." },
+  { q: "Will the PDF look exactly like the preview?", a: "Yes. MDFinal paginates the document into real-sized pages and prints those same pages, so page breaks, headers, and footers match the preview." },
   { q: "Which Markdown features are supported?", a: "GitHub-flavored Markdown (tables, task lists, strikethrough, autolinks), images, code with syntax highlighting, Mermaid diagrams, KaTeX math, and manual page breaks." },
   { q: "Can I use my own logo and colors?", a: "Everyone can preview a logo, colors, and fonts. Pro saves them as a reusable brand kit along with header and footer presets." },
 ];
@@ -121,7 +121,7 @@ export default function LandingPage() {
           <SectionHeading
             eyebrow="Built for documents"
             title="Everything a real document needs, none of the word-processor wrangling."
-            description="DocFinish paginates your Markdown into true pages, so what you see is exactly what you send."
+            description="MDFinal paginates your Markdown into true pages, so what you see is exactly what you send."
           />
           <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
